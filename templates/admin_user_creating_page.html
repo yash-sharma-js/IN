@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin - User Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .super-badge {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .header-left h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-header {
+            padding: 0.6rem 1.5rem;
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-header:hover {
+            background: white;
+            color: #007bff;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Alerts - Consistent style */
+        .alert {
+            padding: 1.2rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            border-left: 5px solid;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left-color: #10b981;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left-color: #ef4444;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-card.super {
+            border-left-color: #007bff;
+        }
+
+        .stat-card.admin {
+            border-left-color: #28a745;
+        }
+
+        .stat-card.user {
+            border-left-color: #6c757d;
+        }
+
+        .stat-card.active {
+            border-left-color: #10b981;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        /* Add User Section */
+        .add-user-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2.5rem;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #343a40;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.9rem;
+            border: 2px solid #ced4da;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.15);
+        }
+
+        /* Role Badges */
+        .role-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .role-badge.super-admin {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .role-badge.admin {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .role-badge.user {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.8rem 1.6rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #374151;
+            border: 2px solid #ced4da;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Users Table */
+        .users-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-box input {
+            padding: 0.6rem 1rem;
+            border: 2px solid #ced4da;
+            border-radius: 8px;
+            width: 300px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8fafc;
+        }
+
+        th {
+            padding: 1.2rem 1rem;
+            text-align: left;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1.2rem 1rem;
+            border-top: 1px solid #e9ecef;
+            font-size: 0.95rem;
+            color: #374151;
+        }
+
+        tbody tr:hover {
+            background: #f1f5f9;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.35rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            max-width: 520px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #343a40;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        /* Application Badge Styles */
+        .app-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .app-badge.msme {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+        }
+
+        .app-badge.gstr {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+        }
+
+        .app-badge.tax {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 2px 4px rgba(139, 92, 246, 0.3);
+        }
+
+        .app-badge.default {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+
+        /* Select dropdown styling enhancement */
+        select#application,
+        select#edit_application {
+            background: linear-gradient(to bottom, #ffffff, #f9fafb);
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+
+        select#application:focus,
+        select#edit_application:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+
+        select#application option,
+        select#edit_application option {
+            padding: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1.2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1>⚡ Admin Dashboard</h1>
+                <span class="super-badge">ADMIN</span>
+            </div>
+            <div class="header-right">
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="btn-header">📧 Email Management</a>
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="btn-header">📊 Dashboard</a>
+
+                <a href="{{ url_for('logout') }}" class="btn-header">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert {{ category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+
+        <!-- Email Statistics Section -->
+        <div class="email-stats-section" style="margin-top: 2rem;">
+            <div class="section-header"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                <h2 class="section-title" style="margin: 0;">📊 Email Statistics</h2>
+                <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                    <div class="user-filter" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <label for="userFilter" style="font-weight: 600; color: #4b5563; white-space: nowrap;">Select
+                            User:</label>
+                        <select id="userFilter" class="form-control"
+                            style="padding: 0.5rem; border-radius: 6px; border: 1px solid #d1d5db; min-width: 250px;"
+                            required>
+                            <option value="" disabled {% if not selected_user_id %}selected{% endif %}>-- Select a user
+                                --</option>
+                            {% for user in all_users %}
+                            <option value="{{ user.id }}" {% if selected_user_id==user.id|string %}selected{% endif %}>
+                                {{ user.name }} ({{ user.email }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Batch Filter Dropdown -->
+                    <div id="batchFilterContainer" class="user-filter"
+                        style="display: none; align-items: center; gap: 0.5rem;">
+                        <label for="batchFilter" style="font-weight: 600; color: #4b5563; white-space: nowrap;">Select
+                            Batch:</label>
+                        <select id="batchFilter" class="form-control"
+                            style="padding: 0.5rem; border-radius: 6px; border: 1px solid #d1d5db; min-width: 200px;">
+                            <option value="all">-- All Batches --</option>
+                            {% for batch in batches %}
+                            <option value="{{ batch }}" {% if selected_batch==batch|string %}selected{% endif %}>
+                                {{ batch }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="emailStats"
+                style="margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div class="stat-card"
+                    style="border-left: 4px solid #4e73df; padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div class="stat-header"
+                        style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <div class="stat-label" style="font-weight: 600; color: #4b5563;">Total Emails</div>
+                        <div class="stat-icon">📧</div>
+                    </div>
+                    <div class="stat-value" id="totalEmails"
+                        style="font-size: 1.5rem; font-weight: 700; color: #111827;">{{ stats.total_emails }}</div>
+                </div>
+
+                <div class="stat-card"
+                    style="border-left: 4px solid #1cc88a; padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div class="stat-header"
+                        style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <div class="stat-label" style="font-weight: 600; color: #4b5563;">Emails Sent</div>
+                        <div class="stat-icon">📤</div>
+                    </div>
+                    <div class="stat-value" id="emailsSent"
+                        style="font-size: 1.5rem; font-weight: 700; color: #111827;">{{ stats.emails_sent }}</div>
+                </div>
+
+                <div class="stat-card"
+                    style="border-left: 4px solid #36b9cc; padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div class="stat-header"
+                        style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <div class="stat-label" style="font-weight: 600; color: #4b5563;">Replies Received</div>
+                        <div class="stat-icon">📥</div>
+                    </div>
+                    <div class="stat-value" id="repliesReceived"
+                        style="font-size: 1.5rem; font-weight: 700; color: #111827;">{{ stats.replies_received }}</div>
+                </div>
+
+                <div class="stat-card"
+                    style="border-left: 4px solid #f6c23e; padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div class="stat-header"
+                        style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <div class="stat-label" style="font-weight: 600; color: #4b5563;">Pending Replies</div>
+                        <div class="stat-icon">⏳</div>
+                    </div>
+                    <div class="stat-value" id="pendingReplies"
+                        style="font-size: 1.5rem; font-weight: 700; color: #111827;">{{ stats.pending_replies }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add New User Section -->
+        <div class="add-user-section">
+            <h2 class="section-title">➕ Add New User</h2>
+
+            <form method="POST" action="{{ url_for('add_user') }}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" placeholder="john@company.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <input type="password" id="password" name="password" placeholder="Minimum 8 characters"
+                            minlength="8" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="designation">Designation</label>
+                        <input type="text" id="designation" name="designation" placeholder="Manager, Accountant, etc.">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="role">User Role *</label>
+                        <select id="role" name="role" required>
+                            <option value="User" selected>👤 User</option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="status">Status *</label>
+                        <select id="status" name="status" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <!-- AWS SES Configuration - Only SES Source Name -->
+                    <div class="form-group">
+                        <label for="ses_source_name">SES Source Name *</label>
+                        <input type="text" id="ses_source_name" name="ses_source_name"
+                            placeholder="e.g., noreply, confirmation" required>
+                    </div>
+
+                </div>
+
+                <div
+                    style="margin-top: 1.5rem; padding: 1rem; background: #dbeafe; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                    <p style="font-size: 0.875rem; color: #1e3a8a;">
+                        <strong>ℹ️ AWS Credentials:</strong><br>
+                        AWS credentials (Access Key, Secret Key, Region, Domain) are automatically inherited from your
+                        Admin account.<br>
+                        You can only customize the SES Source Name for each user.
+                    </p>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">➕ Add User</button>
+                    <button type="reset" class="btn btn-secondary">🔄 Reset Form</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Users List -->
+        <div class="users-section">
+            <div class="table-header">
+                <h2 class="section-title" style="margin: 0; padding: 0; border: none;">👥 All Users</h2>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Search users..." onkeyup="searchUsers()">
+                    <button class="btn btn-success btn-small" onclick="location.reload()">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Designation</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td><strong>#{{ user.id }}</strong></td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.designation }}</td>
+                        <td>
+                            {% if user.role == 'Super Admin' %}
+                            <span class="role-badge super-admin">Admin</span>
+                            {% elif user.role == 'Admin' %}
+                            <span class="role-badge admin">⚡ User</span>
+                            {% else %}
+                            <span class="role-badge user">👤 {{ user.role }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge {{ user.status.lower() }}">{{ user.status }}</span>
+                        </td>
+                        <td>{{ user.created_at }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-secondary btn-small" onclick="editUser({{ user.id }})">✏️
+                                    Edit</button>
+                                {% if user.role != 'Super Admin' or stats.super_admin > 1 %}
+                                <button class="btn btn-danger btn-small"
+                                    onclick="deleteUser({{ user.id }}, '{{ user.name }}')">🗑️ Delete</button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">✏️ Edit User</h3>
+                <button class="btn-close" onclick="closeEditModal()">×</button>
+            </div>
+            <form method="POST" action="{{ url_for('edit_user') }}">
+                <input type="hidden" id="edit_user_id" name="user_id">
+
+                <div class="form-group">
+                    <label for="edit_name">Full Name</label>
+                    <input type="text" id="edit_name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_email">Email Address</label>
+                    <input type="email" id="edit_email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_designation">Designation</label>
+                    <input type="text" id="edit_designation" name="designation">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_role">User Role</label>
+                    <select id="edit_role" name="role" required disabled>
+                        <option value="User">👤 User</option>
+                    </select>
+                    <input type="hidden" name="role" value="User">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_status">Status</label>
+                    <select id="edit_status" name="status" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_password">New Password (Leave blank to keep current)</label>
+                    <input type="password" id="edit_password" name="password" placeholder="Enter new password">
+                </div>
+
+                <!-- AWS SES Configuration - Only SES Source Name -->
+                <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #dee2e6;">
+                <div
+                    style="margin-bottom: 1rem; padding: 0.75rem; background: #dbeafe; border-radius: 6px; border-left: 3px solid #0066cc;">
+                    <p style="font-size: 0.8rem; color: #003d99; margin: 0;">
+                        <strong>ℹ️ AWS Credentials</strong> - Inherited from Admin account
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_ses_source_name">SES Source Name *</label>
+                    <input type="text" id="edit_ses_source_name" name="ses_source_name"
+                        placeholder="e.g., noreply, confirmation" required>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">❌ Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+
+        // Show/hide batch filter based on user selection
+        function updateBatchFilterVisibility() {
+            const userId = document.getElementById('userFilter').value;
+            const batchContainer = document.getElementById('batchFilterContainer');
+            const batchSelect = document.getElementById('batchFilter');
+
+            if (userId && userId !== '') {
+                // Show loading in batch select
+                batchSelect.innerHTML = '<option value="all">Loading batches...</option>';
+                batchContainer.style.display = 'flex';
+
+                // Fetch batches for the selected user
+                fetch(`/get_user_batches?user_id=${userId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        batchSelect.innerHTML = '<option value="all">-- All Batches --</option>';
+                        data.batches.forEach(batch => {
+                            const option = document.createElement('option');
+                            option.value = batch;
+                            option.textContent = batch;
+                            batchSelect.appendChild(option);
+                        });
+                        updateStats(); // Update stats with the selected batch
+                    })
+                    .catch(error => {
+                        console.error('Error loading batches:', error);
+                        batchSelect.innerHTML = '<option value="all">Error loading batches</option>';
+                    });
+            } else {
+                batchContainer.style.display = 'none';
+                updateStats(); // Update stats without batch filter
+            }
+        }
+
+        // Update stats based on current filters
+        function updateStats() {
+            const userId = document.getElementById('userFilter').value;
+            if (!userId) return;  // Don't proceed if no user is selected
+
+            const batchSelect = document.getElementById('batchFilter');
+            const batchValue = batchSelect ? batchSelect.value : 'all';
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('user_id', userId);
+            if (batchValue && batchValue !== 'all') {
+                url.searchParams.set('batch', batchValue);
+            } else {
+                url.searchParams.delete('batch');
+            }
+
+            // Show loading state
+            const statValues = document.querySelectorAll('#emailStats .stat-value');
+            statValues.forEach(el => {
+                el.textContent = '...';
+            });
+
+            // Fetch updated stats
+            fetch(url, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+
+                    // Update the stats values
+                    const updateStat = (id) => {
+                        const element = doc.getElementById(id);
+                        if (element) {
+                            document.getElementById(id).textContent = element.textContent;
+                        }
+                    };
+
+                    updateStat('totalEmails');
+                    updateStat('emailsSent');
+                    updateStat('repliesReceived');
+                    updateStat('pendingReplies');
+
+                    // Update the URL without reloading to avoid page refresh
+                    window.history.pushState({}, '', url.toString());
+                })
+                .catch(error => {
+                    console.error('Error fetching stats:', error);
+                    // Restore original values on error
+                    statValues.forEach(el => {
+                        el.textContent = el.dataset.originalValue || '0';
+                    });
+                });
+        }
+
+        // Update event listeners
+        document.addEventListener('DOMContentLoaded', function () {
+            const userFilter = document.getElementById('userFilter');
+            const batchFilter = document.getElementById('batchFilter');
+
+            // Initial setup
+            if (userFilter && userFilter.value) {
+                updateBatchFilterVisibility();
+            }
+
+            // User filter change
+            if (userFilter) {
+                userFilter.addEventListener('change', updateBatchFilterVisibility);
+            }
+
+            // Batch filter change
+            if (batchFilter) {
+                batchFilter.addEventListener('change', updateStats);
+            }
+
+            // Handle browser back/forward buttons
+            window.addEventListener('popstate', function () {
+                const urlParams = new URLSearchParams(window.location.search);
+                const userId = urlParams.get('user_id');
+                const batch = urlParams.get('batch');
+
+                if (userId && userFilter) {
+                    userFilter.value = userId;
+                    updateBatchFilterVisibility();
+
+                    // Set the batch filter if it exists in URL
+                    if (batch && batchFilter) {
+                        // Wait for the batch filter to be populated
+                        setTimeout(() => {
+                            batchFilter.value = batch;
+                        }, 300);
+                    }
+                }
+            });
+        });
+        // Handle user filter change
+        document.getElementById('userFilter').addEventListener('change', function () {
+            const userId = this.value;
+            if (!userId) return;  // Don't proceed if no user is selected
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('user_id', userId);
+
+            // Show loading state
+            const statValues = document.querySelectorAll('#emailStats .stat-value');
+            statValues.forEach(el => {
+                el.textContent = '...';
+            });
+
+            // Fetch updated stats
+            fetch(url, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'  // To identify AJAX requests
+                }
+            })
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+
+                    // Update the stats values
+                    const updateStat = (id) => {
+                        const element = doc.getElementById(id);
+                        if (element) {
+                            document.getElementById(id).textContent = element.textContent;
+                        }
+                    };
+
+                    updateStat('totalEmails');
+                    updateStat('emailsSent');
+                    updateStat('repliesReceived');
+                    updateStat('pendingReplies');
+
+                    // Update the URL and reload the page to show the filtered results
+                    window.location.href = url.toString();
+                })
+                .catch(error => {
+                    console.error('Error fetching stats:', error);
+                    // Restore original values on error
+                    statValues.forEach(el => {
+                        el.textContent = el.dataset.originalValue || '0';
+                    });
+                });
+        });
+
+        // Search functionality
+        function searchUsers() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById('usersTable');
+            const tr = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < tr.length; i++) {
+                let found = false;
+                const td = tr[i].getElementsByTagName('td');
+
+                for (let j = 0; j < td.length; j++) {
+                    if (td[j]) {
+                        const txtValue = td[j].textContent || td[j].innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+
+                tr[i].style.display = found ? '' : 'none';
+            }
+        }
+
+        // Edit user
+        function editUser(userId) {
+            fetch(`/get_user/${userId}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('edit_user_id').value = data.id;
+                    document.getElementById('edit_name').value = data.name;
+                    document.getElementById('edit_email').value = data.email;
+                    document.getElementById('edit_designation').value = data.designation || '';
+                    document.getElementById('edit_role').value = data.role;
+                    document.getElementById('edit_status').value = data.status;
+
+                    // Populate AWS SES fields
+                    document.getElementById('edit_aws_access_key_id').value = data.aws_access_key_id || '';
+                    document.getElementById('edit_aws_secret_access_key').value = data.aws_secret_access_key || '';
+                    document.getElementById('edit_aws_region').value = data.aws_region || '';
+                    document.getElementById('edit_ses_source_name').value = data.ses_source_name || '';
+                    document.getElementById('edit_ses_source_domain').value = data.ses_source_domain || '';
+
+                    document.getElementById('editModal').classList.add('active');
+                })
+                .catch(error => {
+                    alert('Error loading user data');
+                    console.error(error);
+                });
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        // Delete user
+        function deleteUser(userId, userName) {
+            if (confirm(`Are you sure you want to delete user "${userName}"?\n\nThis action cannot be undone!`)) {
+                window.location.href = `/delete_user/${userId}`;
+            }
+        }
+
+        // Auto-hide flash messages after 5 seconds
+        window.addEventListener('DOMContentLoaded', function () {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function (alert) {
+                setTimeout(function () {
+                    alert.style.transition = 'opacity 0.5s';
+                    alert.style.opacity = '0';
+                    setTimeout(function () {
+                        alert.remove();
+                    }, 500);
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+
+</html>

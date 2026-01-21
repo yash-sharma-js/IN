@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="register-container">
+    <div class="card register-card">
+        <div class="card-body p-5">
+            <div class="text-center mb-4">
+                <h2>Create an Account</h2>
+                <p class="text-muted">Fill in your details to register</p>
+            </div>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+           <form method="POST" action="{{ url_for('auth.register') }}">
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Contact Person</label>
+                    <input type="text" class="form-control" id="name" name="name" required
+                           placeholder="Enter your full name">
+                </div>
+                <div class="mb-3">
+                    <label for="company_name" class="form-label">Company Name</label>
+                    <input type="text" class="form-control" id="company_name" name="company_name" required
+                           placeholder="Enter your company name">
+                </div>
+                <!-- <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" required
+                           placeholder="Choose a username">
+                </div> -->
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email address</label>
+                    <input type="email" class="form-control" id="email" name="email" required
+                           placeholder="Enter your email">
+                </div>
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" required
+                           placeholder="Enter your phone number">
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required
+                           placeholder="Create a password" minlength="6">
+                    <div class="form-text">Password must be at least 6 characters long</div>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </div>
+            </form>
+            
+            <div class="text-center mt-3">
+                <p class="mb-0">Already have an account? 
+                    <a href="{{ url_for('auth.login') }}">Login here</a>
+
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.register-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #f8f9fa;
+    padding: 20px;
+}
+.register-card {
+    width: 100%;
+    max-width: 450px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    border: none;
+}
+.alert {
+    margin-bottom: 1.5rem;
+}
+</style>
+{% endblock %}

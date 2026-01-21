@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Bulk Email Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-left p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-header {
+            padding: 0.5rem 1.25rem;
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-header:hover {
+            background: white;
+            color: #212529;     
+            font-weight: 700;
+        }
+        .btn-header {
+           background: transparent !important;  
+        }
+
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card.total { border-color: #007bff; }
+        .stat-card.sent { border-color: #10b981; }
+        .stat-card.replied { border-color: #3b82f6; }
+        .stat-card.pending { border-color: #f59e0b; }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon { font-size: 2rem; }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .upload-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .upload-area {
+            border: 3px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: #f9fafb;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #007bff;
+            background:#e7f3ff;
+        }
+
+        .upload-icon { font-size: 4rem; margin-bottom: 1rem; }
+
+        .upload-text {
+            font-size: 1.125rem;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-subtext {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .file-input { display: none; }
+
+        .selected-file {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #e0e7ff;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .file-size {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .btn-remove {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .format-info {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .format-info h4 {
+            color: #495057;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .format-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .format-columns code {
+            background: #e9ecef;;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: #007bff;
+            color: white;
+            /* border: 2px solid #667eea; */
+        }
+
+        .btn-secondary:hover {
+            background:#007bff;
+            color: white;
+        }
+
+        .btn-download {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-download:hover { background: #218838; }
+
+        /* Reminder Settings */
+        .reminder-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .reminder-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .reminder-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            background: #f9fafb;
+        }
+
+        .reminder-card h4 {
+            color: #1f2937;
+            margin-bottom: 1rem;
+            font-size: 1.125rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Campaigns */
+        .campaigns-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .campaign-item {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .campaign-info h4 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .campaign-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .campaign-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .campaign-status.active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .campaign-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Progress */
+        .progress-container {
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .progress-container.active { display: block; }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #007bff;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            max-width: 1400px;
+            margin: 1rem auto;
+            padding: 0 2rem;
+        }
+
+        .flash {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .flash.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .flash.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+        div[style*="background: #fef3c7"] {
+            background: #e3f2fd !important;
+            border: 2px solid #90caf9 !important;
+        }
+
+        div[style*="background: #fef3c7"] h4 {
+            color: #1565c0 !important;
+        }
+
+        div[style*="background: #fef3c7"] p {
+            color: #1976d2 !important;
+        }
+
+
+        .reminder-section .btn-primary,
+        .campaigns-section .btn-primary {
+            background: #198754;
+        }
+
+        .reminder-section .btn-primary:hover,
+        .campaigns-section .btn-primary:hover {
+            background: #198754;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .stats-grid { grid-template-columns: 1fr; }
+            .reminder-grid { grid-template-columns: 1fr; }
+            .campaign-item {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            .button-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1>📧 Admin Dashboard - Bulk Email Management</h1>
+                <p>Upload Excel, Send Bulk Emails & Manage Reminders</p>
+            </div>
+            <div class="header-right">
+                {% if session.get('user_role') == 'Super Admin' %}
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="btn-header">👑 User Management</a>
+
+                <a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('logout') }}" class="btn-header">Logout</a>
+            {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="stat-header">
+                    <div class="stat-label">Total Emails</div>
+                    <div class="stat-icon">📧</div>
+                </div>
+                <div class="stat-value">{{ stats.total }}</div>
+                <div class="stat-change">↑ All confirmation requests</div>
+            </div>
+
+            <div class="stat-card sent">
+                <div class="stat-header">
+                    <div class="stat-label">Emails Sent</div>
+                    <div class="stat-icon">✅</div>
+                </div>
+                <div class="stat-value">{{ stats.sent }}</div>
+                <div class="stat-change">Successfully delivered</div>
+            </div>
+
+            <div class="stat-card replied">
+                <div class="stat-header">
+                    <div class="stat-label">Replies Received</div>
+                    <div class="stat-icon">📬</div>
+                </div>
+                <div class="stat-value">{{ stats.replied }}</div>
+                <div class="stat-change">↑ Response rate: {{ stats.response_rate }}%</div>
+            </div>
+
+            <div class="stat-card pending">
+                <div class="stat-header">
+                    <div class="stat-label">Pending Replies</div>
+                    <div class="stat-icon">⏳</div>
+                </div>
+                <div class="stat-value">{{ stats.pending }}</div>
+                <div class="stat-change">Awaiting response</div>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <h2 class="section-title">📤 Upload Excel File for Bulk Email</h2>
+            
+            <form id="uploadForm" method="POST" action="{{ url_for('admin.upload_excel') }}" enctype="multipart/form-data">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📊</div>
+                    <div class="upload-text">Drag & Drop Excel File Here</div>
+                    <div class="upload-subtext">or click to browse (Excel files only: .xlsx, .xls)</div>
+                    <input type="file" name="excel_file" id="fileInput" class="file-input" accept=".xlsx,.xls" required>
+                </div>
+
+                <div id="selectedFile" class="selected-file" style="display: none;">
+                    <div class="file-info">
+                        <span style="font-size: 2rem;">📄</span>
+                        <div>
+                            <div class="file-name" id="fileName"></div>
+                            <div class="file-size" id="fileSize"></div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-remove" onclick="removeFile()">Remove</button>
+                </div>
+
+                <div class="format-info">
+                    <h4>📋 Required Excel Format:</h4>
+                    <div class="format-columns">
+                        <div><code>entity_name</code> - Company Name</div>
+                        <div><code>entity_pan</code> - PAN Number</div>
+                        <div><code>party_name</code> - Contact Person</div>
+                        <div><code>email</code> - Email Address</div>
+                        <div><code>amount</code> - Amount (Number)</div>
+                        <div><code>confirmation_type</code> - Type</div>
+                        <div><code>branch_details</code> - Branch Info</div>
+                        <div><code>remarks</code> - Additional Notes</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">📤 Upload & Process</button>
+                    <button type="button" class="btn btn-download" onclick="downloadTemplate()">📥 Download Template</button>
+                    <button type="button" class="btn btn-sent_mail">Forawrd Mails</button>
+                </div>
+
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">Uploading... 0%</div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Reminder Settings -->
+        <div class="reminder-section">
+            <h2 class="section-title">⏰ Automatic Reminder Settings</h2>
+            
+            <div class="reminder-grid">
+                <!-- Daily Reminder -->
+                <div class="reminder-card">
+                    <h4>📅 Daily Reminders</h4>
+                    <form id="dailyReminderForm" onsubmit="saveReminder(event, 'Daily')">
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" name="daily_enabled" id="dailyEnabled" checked>
+                                Enable Daily Reminders
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Send Time</label>
+                            <input type="time" name="daily_time" value="12:00" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Days to Wait Before Reminder</label>
+                            <input type="number" name="days_wait" value="3" min="1" max="30" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-small">Save Daily Settings</button>
+                    </form>
+                </div>
+
+                <!-- Weekly Reminder -->
+                <div class="reminder-card">
+                    <h4>📆 Weekly Reminders</h4>
+                    <form id="weeklyReminderForm" onsubmit="saveReminder(event, 'Weekly')">
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" name="weekly_enabled" id="weeklyEnabled">
+                                Enable Weekly Reminders
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Day of Week</label>
+                            <select name="weekly_day" required>
+                                <option value="monday">Monday</option>
+                                <option value="tuesday">Tuesday</option>
+                                <option value="wednesday">Wednesday</option>
+                                <option value="thursday">Thursday</option>
+                                <option value="friday" selected>Friday</option>
+                                <option value="saturday">Saturday</option>
+                                <option value="sunday">Sunday</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Send Time</label>
+                            <input type="time" name="weekly_time" value="10:00" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-small">Save Weekly Settings</button>
+                    </form>
+                </div>
+
+                <!-- Custom Reminder -->
+                <div class="reminder-card">
+                    <h4>🎯 Custom Reminders</h4>
+                    <form id="customReminderForm" onsubmit="saveReminder(event, 'Custom')">
+                        <div class="form-group">
+                            <label>Reminder Frequency</label>
+                            <select name="frequency" required>
+                                <option value="after_days">After X Days</option>
+                                <option value="specific_date">Specific Date</option>
+                                <option value="before_deadline">Before Deadline</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Value (Days)</label>
+                            <input type="number" name="reminder_value" value="7" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Send Time</label>
+                            <input type="time" name="custom_time" value="15:00" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-small">Create Custom Reminder</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Send Reminder Now -->
+            <div style="margin-top: 2rem; padding: 1.5rem; background: #fef3c7; border-radius: 8px; border: 2px solid #fbbf24;">
+                <h4 style="color: #92400e; margin-bottom: 1rem;">🚀 Send Immediate Reminder</h4>
+                <p style="color: #78350f; margin-bottom: 1rem;">Send reminder emails to all pending confirmations right now</p>
+                <button class="btn btn-primary" onclick="sendImmediateReminder()">📧 Send Reminders to All Pending</button>
+            </div>
+        </div>
+
+        <!-- Active Campaigns -->
+        <div class="campaigns-section">
+            <h2 class="section-title">📊 Active Email Campaigns</h2>
+            
+            {% if campaigns %}
+                {% for campaign in campaigns %}
+                <div class="campaign-item">
+                    <div class="campaign-info">
+                        <h4>{{ campaign.name }}</h4>
+                        <div class="campaign-meta">
+                            <span>📤 Sent: {{ campaign.sent }}</span>
+                            <span>📬 Replied: {{ campaign.replied }}</span>
+                            <span>⏳ Pending: {{ campaign.pending }}</span>
+                            <span>📅 {{ campaign.date }}</span>
+                        </div>
+                    </div>
+                    <div class="campaign-actions">
+                        <span class="campaign-status active">{{ campaign.status }}</span>
+                        <button class="btn btn-secondary btn-small" onclick="viewCampaign({{ campaign.id }})">View</button>
+                        <button class="btn btn-primary btn-small" onclick="sendCampaignReminder({{ campaign.id }})">Send Reminder</button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: #6b7280; padding: 2rem;">No active campaigns. Upload an Excel file to start.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // File Upload Handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const selectedFile = document.getElementById('selectedFile');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const uploadForm = document.getElementById('uploadForm');
+        const progressContainer = document.getElementById('progressContainer');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                displayFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                displayFile(e.target.files[0]);
+            }
+        });
+
+        function displayFile(file) {
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            selectedFile.style.display = 'flex';
+            uploadArea.style.display = 'none';
+        }
+
+        function removeFile() {
+            fileInput.value = '';
+            selectedFile.style.display = 'none';
+            uploadArea.style.display = 'block';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        uploadForm.addEventListener('submit', (e) => {
+            progressContainer.classList.add('active');
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                document.getElementById('progressFill').style.width = progress + '%';
+                document.getElementById('progressText').textContent = `Processing... ${progress}%`;
+                if (progress >= 90) clearInterval(interval);
+            }, 200);
+        });
+
+        // Save Reminder Settings
+        async function saveReminder(event, type) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            
+            const data = {
+                reminder_type: type,
+                is_enabled: formData.get(`${type.toLowerCase()}_enabled`) === 'on',
+                send_time: formData.get(`${type.toLowerCase()}_time`),
+                days_wait: formData.get('days_wait'),
+                day_of_week: formData.get('weekly_day')
+            };
+
+            try {
+                const response = await fetch('/save-reminder-settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert(`${type} reminder settings saved successfully!`);
+                } else {
+                    alert('Error saving settings: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error saving settings: ' + error.message);
+            }
+        }
+
+        function downloadTemplate() {
+            window.location.href = "{{ url_for('admin.download_template') }}";
+        }
+
+        function sendImmediateReminder() {
+            if (confirm('Send reminder emails to all pending confirmations?')) {
+                window.location.href = "{{ url_for('admin.send_bulk_reminder') }}";
+            }
+        }
+
+        function viewCampaign(id) {
+            window.location.href = `/campaign/${id}`;
+        }
+
+        function sendCampaignReminder(id) {
+            if (confirm('Send reminder for this campaign?')) {
+                alert('Sending reminders for campaign #' + id);
+            }
+        }
+    </script>
+</body>
+</html>

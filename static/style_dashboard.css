@@ -1,0 +1,227 @@
+/* Base styles */
+body {
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+/* Card styles */
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.card-header {
+    background-color: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    padding: 1.25rem 1.5rem;
+}
+
+.card-header h5, .card-header h6 {
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Table styles */
+.table {
+    margin-bottom: 0;
+    background-color: #fff;
+}
+
+.table thead th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    color: #6c757d;
+}
+
+.table td, .table th {
+    padding: 1rem;
+    vertical-align: middle;
+    border-color: #e9ecef;
+}
+
+.form-control, .form-select {
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #dee2e6;
+}
+
+.btn {
+    padding: 0.5rem 1.25rem;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.btn-success {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+/* Info items */
+.info-item {
+    margin-bottom: 0.75rem;
+}
+
+.info-item span {
+    display: block;
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+.info-item strong {
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+/* Document layout */
+.document-wrapper {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.document-body {
+    padding: 2rem 2.25rem;
+    background: linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
+}
+
+.document-header {
+    border-bottom: 1px solid #edf0f3;
+    padding-bottom: 1rem;
+}
+
+.document-title {
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.document-subtitle {
+    font-size: 0.9rem;
+}
+
+.meta-band {
+    background: #f6f9ff;
+    border: 1px solid #e1e7ff;
+    padding: 1.25rem 1.5rem;
+}
+
+.chip {
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    background: #ffffff;
+    border: 1px solid #dde3f0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+}
+
+.chip-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #7c8a9b;
+}
+
+.chip-value {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+/* Sections */
+.section-card {
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    padding: 1.25rem 1.25rem 1rem;
+}
+
+.section-header {
+    border-bottom: 1px solid #f1f3f5;
+    margin: -0.25rem -0.25rem 0.75rem;
+    padding: 0.25rem 0.25rem 0.75rem;
+}
+
+.section-title {
+    font-weight: 600;
+    color: #1f2933;
+}
+
+.section-description {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.section-body {
+    padding-top: 0.5rem;
+}
+
+.section-footer {
+    border-top: 1px dashed #e5e7eb;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+}
+/* Print styles */
+@media print {
+    .no-print, nav.navbar, .btn {
+        display: none !important;
+    }
+    
+    body {
+        padding: 20px;
+        font-size: 14px;
+        background: white;
+    }
+    
+    .card {
+        border: 1px solid #dee2e6 !important;
+        box-shadow: none !important;
+        margin-bottom: 1rem !important;
+    }
+    
+    .table {
+        width: 100%;
+        border: 1px solid #dee2e6;
+    }
+    
+    .table th, .table td {
+        border: 1px solid #dee2e6;
+        padding: 8px;
+    }
+    
+    .card-header {
+        background-color: #f8f9fa !important;
+        border-bottom: 1px solid #dee2e6 !important;
+    }
+    
+    .info-item span {
+        color: #6c757d;
+    }
+}
+
+@media (max-width: 768px) {
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .table td, .table th {
+        padding: 0.75rem 0.5rem;
+    }
+}

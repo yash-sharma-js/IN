@@ -1,0 +1,873 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Confirmation Response{% endblock %}
+
+{% block content %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .navbar {
+        background: #007bff !important;
+        padding: 1.5rem 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .navbar-brand {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white !important;
+    }
+
+    .btn-outline-light {
+        padding: 0.5rem 1.25rem;
+        border: 2px solid white;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-light:hover {
+        background: white;
+        color: #007bff;
+        font-weight: 700;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+    }
+
+    .document-wrapper {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .document-body {
+        padding: 2rem;
+    }
+
+    .document-header {
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .document-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .document-subtitle {
+        font-size: 0.95rem;
+        color: #6b7280;
+        margin-top: 0.5rem;
+    }
+
+    .meta-band {
+        background: #f9fafb;
+        border: 2px solid #e5e7eb;
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+    }
+
+    .info-item {
+        margin-bottom: 1rem;
+    }
+
+    .info-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-item span {
+        display: block;
+        font-size: 0.875rem;
+        color: #6b7280;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-item strong {
+        display: block;
+        font-size: 1rem;
+        color: #1f2937;
+        font-weight: 600;
+    }
+
+    .section-card {
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-header {
+        background: #f9fafb;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .section-description {
+        font-size: 0.95rem;
+        color: #6b7280;
+        margin: 0.5rem 0 0 0;
+    }
+
+    .section-body {
+        padding: 1.5rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-outline-primary {
+        background: transparent;
+        color: #007bff;
+        border: 2px solid #007bff;
+    }
+
+    .btn-outline-primary:hover {
+        background: #007bff;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+    }
+
+    .btn-success {
+        background: #10b981;
+        color: white;
+        border: none;
+    }
+
+    .btn-success:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-outline-secondary {
+        background: transparent;
+        color: #6b7280;
+        border: 2px solid #d1d5db;
+    }
+
+    .btn-outline-secondary:hover {
+        background: #6b7280;
+        color: white;
+    }
+
+    .btn-lg {
+        padding: 1rem 2.5rem;
+        font-size: 1.125rem;
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .form-check {
+        padding: 1rem;
+        background: #f9fafb;
+        border-radius: 8px;
+        border: 2px solid #e5e7eb;
+        transition: all 0.3s;
+    }
+
+    .form-check:hover {
+        background: #f0f4ff;
+        border-color: #007bff;
+    }
+
+    .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 0.25rem;
+        cursor: pointer;
+    }
+
+    .form-check-label {
+        margin-left: 0.5rem;
+        cursor: pointer;
+        font-size: 0.95rem;
+        color: #374151;
+    }
+
+    .form-control {
+        border: 2px solid #d1d5db;
+        border-radius: 6px;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .alert-warning {
+        background: #fef3c7;
+        border: 2px solid #fbbf24;
+        color: #92400e;
+        border-radius: 8px;
+        padding: 1rem;
+    }
+
+    .table {
+        margin: 0;
+    }
+
+    .table thead {
+        background: #f9fafb;
+    }
+
+    .table th {
+        font-weight: 600;
+        color: #374151;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        padding: 1rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .table td {
+        padding: 1rem;
+        color: #1f2937;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .table-hover tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+        padding: 1.5rem;
+    }
+
+    .modal-title {
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    .modal-footer {
+        background: #f9fafb;
+        border-top: 2px solid #e5e7eb;
+        padding: 1rem 1.5rem;
+    }
+
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+
+        .navbar {
+            display: none;
+        }
+
+        body {
+            background: white;
+        }
+
+        .document-wrapper {
+            box-shadow: none;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 0 1rem;
+        }
+
+        .document-body {
+            padding: 1rem;
+        }
+
+        .document-title {
+            font-size: 1.5rem;
+        }
+
+        .meta-band {
+            padding: 1rem;
+        }
+
+        .btn-lg {
+            padding: 0.875rem 1.5rem;
+            font-size: 1rem;
+        }
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('confirmations.customer_dashboard') }}">Confirmation Response</a>
+        <div class="d-flex align-items-center">
+            <a href="{{ url_for('confirmations.confirm_link', token=session.get('token', '')) }}"
+                class="btn btn-outline-light">
+                <i class="bi bi-box-arrow-right me-1"></i> Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="document-wrapper card shadow-sm mb-4">
+                <div class="card-body document-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4 document-header">
+                        <div>
+                            <h4 class="document-title mb-1">Confirmation Response</h4>
+                            <div class="document-subtitle text-muted">
+                                As part of periodic review, kindly confirm the balance shown below.
+                            </div>
+                        </div>
+                        <div class="text-end small text-muted">
+                            <div>Date Sent: <strong>{{ user.created_at or user.date or 'N/A' }}</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="meta-band rounded-3 mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <span>To</span>
+                                    <strong>{{ user.receivers_name or user.party_name or 'N/A' }}</strong>
+                                </div>
+                                <div class="info-item">
+                                    <span>Party PAN</span>
+                                    <strong>{{ user.party_pan or 'N/A' }}</strong>
+                                </div>
+                                <div class="info-item">
+                                    <span>Party Email Id</span>
+                                    <strong>{{ user.email or 'N/A' }}</strong>
+                                </div>
+
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <span>Entity Name</span>
+                                    <strong>{{ user.entity_name or 'N/A' }}</strong>
+                                </div>
+                                <div class="info-item">
+                                    <span>Entity PAN </span>
+                                    <strong>{{ user.entity_pan or user.pan or 'N/A' }}</strong>
+                                </div>
+                                <div class="info-item">
+                                    <span>Confirmation Type</span>
+                                    <strong>{{ user.confirmation_type or 'N/A' }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- <div class="text-center mb-4">
+                        <button type="button" class="btn btn-outline-primary btn-lg px-4 shadow-sm no-print" onclick="window.print()">
+                            <i class="bi bi-file-earmark-arrow-down me-2"></i>Download Copy
+                        </button>
+                    </div> -->
+
+                    <div class="section-card mb-4">
+                        <div class="section-header">
+                            <h6 class="section-title mb-1">Request</h6>
+                            <!-- <p class="section-description mb-0">
+                                As part of periodic review, kindly confirm that the balance shown below as at Dec 31, 2023
+                                as per our books of accounts, is correct.
+                            </p> -->
+                            <p class="section-description mb-0">
+                                As part of periodic review, kindly confirm that the balance shown below as at {{
+                                user.end_date }}
+                                as per our books of accounts, is correct.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- <div class="section-card mb-4">
+                        <div class="section-header">
+                            <h6 class="section-title mb-1">Remarks</h6>
+                        </div>
+                        <div class="section-body small text-muted">
+                            <p class="mb-1">
+                                In case of mismatch in amount, kindly attach the outstanding as on 31st Dec 2023 and ledger for the
+                                period 1st April 2023 to 31st Dec 2023 in excel format.
+                            </p>
+                            <p class="mb-1">
+                                If the amount shown is in agreement with your books of accounts, kindly select option (A).
+                            </p>
+                            <p class="mb-0">
+                                If the amount shown is <strong>not</strong> in agreement with your books of accounts, kindly select option (B)
+                                and furnish your Statement of Account.
+                            </p>
+                        </div>
+                    </div> -->
+
+                    <div class="section-card mb-4">
+                        <div class="section-header">
+                            <h6 class="section-title mb-1">Remarks</h6>
+                        </div>
+                        <div class="section-body small text-muted">
+                            <p class="mb-1">
+                                In case of mismatch in amount, kindly attach the outstanding as on {{ user.end_date }}
+                                and ledger for the
+                                period {{ user.start_date }} to {{ user.end_date }} in excel format.
+                            </p>
+                            <p class="mb-1">
+                                If the amount shown is in agreement with your books of accounts, kindly select option
+                                (A).
+                            </p>
+                            <p class="mb-0">
+                                If the amount shown is <strong>not</strong> in agreement with your books of accounts,
+                                kindly select option (B)
+                                and furnish your Statement of Account.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="section-card mb-4">
+                        <div class="section-header">
+                            <h6 class="section-title mb-1">Response</h6>
+                        </div>
+                        <div class="section-body pb-3">
+
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="amount_option" id="optionA" value="A"
+                                    checked>
+                                <label class="form-check-label" for="optionA">
+                                    (A) We confirm that the below stated amount is correct as at {{ user.end_date }} as
+                                    per our books of accounts.
+                                </label>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" name="amount_option" id="optionB"
+                                    value="B">
+                                <label class="form-check-label" for="optionB">
+                                    (B) We state that the below stated amount is not correct as per our records. The
+                                    details of the balance as at {{ user.end_date }} as per our records are as below:
+                                </label>
+                            </div>
+                            <div class="alert alert-warning small mb-3 d-none" id="optionBNote">
+                                <strong>Note:</strong> Option for giving reconciliations, remarks and attachments will
+                                be provided on the next screen if there are any differences in amount.
+                            </div>
+                        </div>
+                        <div class="section-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Particulars</th>
+                                            <th class="text-end">Auditee Details</th>
+                                            <th class="text-end">Confirmer Details</th>
+                                            <th>Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Balance due by {{ user.entity_name or 'Company' }}</td>
+                                            <td class="text-end" id="auditeeAmount">INR {{
+                                                user.amount_formatted|default("0.00") }}</td>
+                                            <td class="text-end">
+                                                <div class="d-flex align-items-center justify-content-end gap-2">
+                                                    <span>INR</span>
+                                                    <input type="number" step="0.01"
+                                                        class="form-control form-control-sm" id="manualAmountInput"
+                                                        placeholder="Enter amount" disabled
+                                                        style="width: 150px; text-align: right;"
+                                                        value="{{ user.amount|default(0) }}">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <textarea class="form-control form-control-sm" id="remarksInput"
+                                                    rows="2" placeholder="Remarks (optional)" disabled
+                                                    style="min-width: 200px;">{{ user.remarks or '' }}</textarea>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="section-body pt-3 text-center">
+                            <button type="button" class="btn btn-success btn-lg px-5" id="confirmBtn">
+                                <i class="bi bi-check-circle me-2"></i>Confirm
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <!-- <div class="section-card mt-2 mb-4">
+                        <div class="section-header">
+                            <h6 class="section-title mb-1">Attach the GL</h6>
+                        </div>
+                        <div class="section-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr id="fileRow">
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <input type="text" class="form-control form-control-sm" 
+                                                           id="fileNameDisplay" 
+                                                           placeholder="Filename" 
+                                                           readonly
+                                                           value="{{ user.file_name or '' }}"
+                                                           style="flex: 1;">
+                                                    {% if user.file_name %}
+                                                    <a href="{{ url_for('download_file', confirmation_id=user.id) }}" 
+                                                       class="btn btn-outline-primary btn-sm" 
+                                                       title="Download file">
+                                                        <i class="bi bi-download"></i> Download
+                                                    </a>
+                                                    {% endif %}
+                                                    <label for="fileUpload" class="btn btn-success btn-sm mb-0" style="cursor: pointer;" title="Upload file">
+                                                        <i class="bi bi-arrow-up"></i>
+                                                        <input type="file" id="fileUpload" style="display: none;" accept="*/*">
+                                                    </label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="mt-3">
+                                <button type="button" class="btn btn-success btn-sm" id="saveFileBtn" style="display: none;">
+                                    <i class="bi bi-save me-1"></i>Save File
+                                </button>
+                                <span id="fileStatus" class="ms-2 small text-muted"></span>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <!-- Download GL Section -->
+                    <div class="section-card mt-2 mb-4">
+                        <div class="section-header">
+                            <h6 class="section-title mb-1">Download GL</h6>
+                        </div>
+                        <div class="section-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <p class="mb-0">Download the GL file in Excel format</p>
+                                <button id="downloadGlBtn" class="btn btn-primary">
+                                    <i class="fas fa-download me-1"></i> Download GL
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card mt-2 mb-4">
+                        <div class="section-header border-0 pb-2">
+                            <h6 class="section-title mb-1">Computerised sign by</h6>
+                        </div>
+                        <div class="section-body pt-0">
+                            <div class="info-item mb-2">
+                                <span>Person Name</span>
+                                <strong>{{ user.entity_name or 'N/A' }}</strong>
+                            </div>
+                            <div class="info-item mb-2">
+                                <span>Date</span>
+                                <strong>{{ user.created_at or user.date or 'N/A' }}</strong>
+                            </div>
+                            <div class="info-item mb-0">
+                                <span>Email</span>
+                                <strong>{{ user.email or user_email or 'N/A' }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card mb-4">
+                        <div class="section-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="section-title mb-1">Confirmation Log</h6>
+                            </div>
+                        </div>
+                        <div class="section-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0 align-middle small">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Activity</th>
+                                            <th>Entity Role</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>IP</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if confirmation_logs %}
+                                        {% for log in confirmation_logs %}
+                                        <tr>
+                                            <td>{{ log.activity or 'N/A' }}</td>
+                                            <td>{{ log.entity_role or 'N/A' }}</td>
+                                            <td>{{ log.name or 'N/A' }}</td>
+                                            <td>{{ log.email or 'N/A' }}</td>
+                                            <td>{{ log.ip_address or 'N/A' }}</td>
+                                            <td>{{ log.date_stamp or 'N/A' }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted">No confirmation log entries
+                                                yet</td>
+                                        </tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-5 pt-3 border-top no-print">
+                        <button type="button" class="btn btn-success btn-lg px-4 me-4" onclick="window.print()">
+                            <i class="bi bi-printer me-2"></i>Print Copy
+                        </button>
+
+                        <button type="button" class="btn btn-success btn-lg px-4" onclick="downloadCopy()">
+                            <i class="bi bi-download me-2"></i>Download
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmModalLabel">Are you sure?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">You will not be able to revert!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, cancel!</button>
+                <button type="button" class="btn btn-success" id="finalConfirmBtn">Yes, Send Confirmation!</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log("Page fully loaded - attaching event listeners");
+
+        // ── Confirmation logic (Option A/B + Confirm button) ───────────────────────────────
+        const optionA = document.getElementById('optionA');
+        const optionB = document.getElementById('optionB');
+        const manualInput = document.getElementById('manualAmountInput');
+        const remarksInput = document.getElementById('remarksInput');
+        const optionBNote = document.getElementById('optionBNote');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+        const finalConfirmBtn = document.getElementById('finalConfirmBtn');
+
+        const auditeeAmountText = document.getElementById('auditeeAmount')?.textContent?.trim() || '';
+        const auditeeAmount = parseFloat(auditeeAmountText.replace('INR ', '').replace(/,/g, '')) || 0;
+
+        function downloadCopy() {
+            const originalTitle = document.title;
+            document.title = "Confirmation_Response";
+            window.print();
+            setTimeout(() => {
+                document.title = originalTitle;
+            }, 500);
+        }
+
+        const toggleManual = () => {
+            const showManual = optionB.checked;
+            if (manualInput) manualInput.disabled = !showManual;
+            if (remarksInput) remarksInput.disabled = !showManual;
+            if (optionBNote) optionBNote.classList.toggle('d-none', !showManual);
+
+            if (showManual && manualInput && !manualInput.value) {
+                manualInput.value = auditeeAmount;
+            }
+            if (!showManual && manualInput) {
+                manualInput.value = auditeeAmount;
+            }
+        };
+
+        if (optionA) optionA.addEventListener('change', toggleManual);
+        if (optionB) optionB.addEventListener('change', toggleManual);
+        toggleManual();
+
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', () => {
+                if (optionB.checked) {
+                    const manualAmount = parseFloat(manualInput?.value || 0);
+                    if (!manualAmount || manualAmount <= 0) {
+                        alert('Please enter a valid amount for option (B).');
+                        manualInput?.focus();
+                        return;
+                    }
+                }
+                confirmModal.show();
+            });
+        }
+
+        if (finalConfirmBtn) {
+            finalConfirmBtn.addEventListener('click', async () => {
+                const selectedOption = optionA?.checked ? 'A' : 'B';
+                let amount = auditeeAmount;
+
+                if (optionB.checked && manualInput) {
+                    amount = parseFloat(manualInput.value);
+                }
+
+                const remarks = remarksInput?.value || '';
+
+                finalConfirmBtn.disabled = true;
+                finalConfirmBtn.textContent = 'Sending...';
+
+                try {
+                    const response = await fetch('/confirm', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ option: selectedOption, amount, remarks })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        confirmModal.hide();
+                        if (selectedOption === 'B' && data.redirect) {
+                            window.location.href = data.redirect;
+                        } else {
+                            alert('Confirmation sent successfully!');
+                            window.location.reload();
+                        }
+                    } else {
+                        alert('Error: ' + (data.message || 'Failed to send confirmation'));
+                    }
+                } catch (error) {
+                    console.error('Confirmation error:', error);
+                    alert('Error sending confirmation. Please try again.');
+                } finally {
+                    finalConfirmBtn.disabled = false;
+                    finalConfirmBtn.textContent = 'Yes, Send Confirmation!';
+                }
+            });
+        }
+
+        // ── Download GL Button ───────────────────────────────────────────────────────────────
+        const downloadBtn = document.getElementById('downloadGlBtn');
+
+        if (!downloadBtn) {
+            console.error("Button with id='downloadGlBtn' NOT FOUND on the page!");
+        } else {
+            console.log("Download GL button found ✓");
+
+            downloadBtn.addEventListener('click', async function (e) {
+                e.preventDefault();
+
+                console.log("Download GL button clicked!");
+
+                const button = this;
+                const originalHTML = button.innerHTML;
+
+                try {
+                    button.disabled = true;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Preparing...';
+
+                    const response = await fetch('/download_gl_records', {
+                        method: 'GET',
+                        credentials: 'same-origin'   // Important: sends session cookies
+                    });
+
+                    if (!response.ok) {
+                        let errorMsg = `Server error (${response.status})`;
+                        try {
+                            const errData = await response.json();
+                            errorMsg = errData.error || errorMsg;
+                        } catch { }
+                        throw new Error(errorMsg);
+                    }
+
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+
+                    const link = document.createElement('a');
+                    link.href = url;
+
+                    let filename = `GL_Records_${new Date().toISOString().slice(0, 10)}.xlsx`;
+                    const disposition = response.headers.get('content-disposition');
+                    if (disposition && disposition.includes('filename=')) {
+                        const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                        if (match?.[1]) {
+                            filename = match[1].replace(/['"]/g, '');
+                        }
+                    }
+
+                    link.download = filename;
+                    document.body.appendChild(link);
+                    link.click();
+
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(url);
+
+                    console.log("Download triggered successfully");
+                } catch (err) {
+                    console.error("Download failed:", err);
+                    alert("Could not download GL file.\n\nReason: " + err.message);
+                } finally {
+                    button.disabled = false;
+                    button.innerHTML = originalHTML;
+                }
+            });
+        }
+
+        // You can add other handlers (file upload, etc.) here if needed...
+    });
+</script>
+{% endblock %}

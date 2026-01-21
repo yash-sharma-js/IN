@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Bulk Email Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-left p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-header {
+            padding: 0.5rem 1.25rem;
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-header:hover {
+            background: white;
+            color: #212529;
+            font-weight: 700;
+        }
+
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card[onclick]:hover {
+            cursor: pointer;
+            opacity: 0.9;
+        }
+
+        .stat-card.total {
+            border-color: #007bff;
+        }
+
+        .stat-card.sent {
+            border-color: #10b981;
+        }
+
+        .stat-card.replied {
+            border-color: #3b82f6;
+        }
+
+        .stat-card.pending {
+            border-color: #f59e0b;
+        }
+
+        .stat-card.amount {
+            border-color: #9333ea;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .upload-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .upload-area {
+            border: 3px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: #f9fafb;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #007bff;
+            background: #e7f3ff;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-size: 1.125rem;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-subtext {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .selected-file {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #e0e7ff;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .file-size {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .btn-remove {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .format-info {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .format-info h4 {
+            color: #495057;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .format-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .format-columns code {
+            background: #e9ecef;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-download {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #218838;
+        }
+
+        .reminder-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .campaigns-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .campaign-item {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .campaign-info h4 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .campaign-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .campaign-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .campaign-status.active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .campaign-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-forward {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-forward:hover {
+            background: #059669;
+        }
+
+        .flash-messages {
+            max-width: 1400px;
+            margin: 1rem auto;
+            padding: 0 2rem;
+        }
+
+        .flash {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .flash.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .flash.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        /* batch filters*/
+        .batch-filter-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 1rem;
+        }
+
+        .batch-filter-select {
+            padding: 0.4rem 0.8rem;
+            border: 2px solid #007bff;
+            border-radius: 6px;
+            background: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1f2937;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-success {
+            background: #198754;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #157347;
+        }
+
+        .batch-filter-select:hover {
+            background: #f0f4ff;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .sending {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .campaign-item {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1>📧E-Confirmation</h1>
+                <p>Upload Excel, Send Bulk Emails & Manage Reminders</p>
+            </div>
+            <div class="header-right">
+                {% if session.get('role') == 'Super Admin' %}
+                <a href="{{ url_for('super_admin') }}" class="btn-header">👑 User Management</a>
+                {% elif session.get('role') == 'Admin' %}
+                <a href="{{ url_for('admin_user_management') }}" class="btn-header">⚡ User Management</a>
+                {% endif %}
+                <button onclick="testSESConnection()" class="btn-header">🔧 Test SES</button>
+                <a href="{{ url_for('logout') }}" class="btn-header">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Statistics -->
+        <div style="position: relative; margin-bottom: 2rem;">
+            <!-- <div style="position: absolute; top: -50px; right: 30px; z-index: 10;">
+                <select id="batchFilter" style="padding: 0.4rem 0.8rem; border: 2px solid #007bff; border-radius: 6px; background: white; font-size: 0.8rem; font-weight: 600; color: #1f2937; cursor: pointer; outline: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"> -->
+            <div class="batch-filter-container">
+                <select id="batchFilter" class="batch-filter-select">
+                    <option value="all">All Batches</option>
+                    {% for campaign in campaigns %}
+                    <option value="{{ campaign.name }}">{{ campaign.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card total" style="cursor: pointer;" onclick="viewFilteredRecords('total')">
+                    <div class="stat-header">
+                        <div class="stat-label">Total Emails</div>
+                        <div class="stat-icon">📧</div>
+                    </div>
+                    <div class="stat-value" id="statTotal">{{ stats.total }}</div>
+                    <div class="stat-change">↑ All confirmation requests</div>
+                </div>
+
+                <div class="stat-card sent" style="cursor: pointer;" onclick="viewFilteredRecords('sent')">
+                    <div class="stat-header">
+                        <div class="stat-label">Emails Sent</div>
+                        <div class="stat-icon">✅</div>
+                    </div>
+                    <div class="stat-value" id="statSent">{{ stats.sent }}</div>
+                    <div class="stat-change">Successfully delivered</div>
+                </div>
+
+                <div class="stat-card replied" style="cursor: pointer;" onclick="viewFilteredRecords('replied')">
+                    <div class="stat-header">
+                        <div class="stat-label">Replies Received</div>
+                        <div class="stat-icon">📬</div>
+                    </div>
+                    <div class="stat-value" id="statReplied">{{ stats.replied }}</div>
+                    <div class="stat-change" id="statResponseRate">↑ Response rate: {{ stats.response_rate }}%</div>
+                </div>
+
+                <div class="stat-card pending" style="cursor: pointer;" onclick="viewFilteredRecords('pending')">
+                    <div class="stat-header">
+                        <div class="stat-label">Pending Replies</div>
+                        <div class="stat-icon">⏳</div>
+                    </div>
+                    <div class="stat-value" id="statPending">{{ stats.pending }}</div>
+                    <div class="stat-change">Awaiting response</div>
+                </div>
+
+                <div class="stat-card amount">
+                    <div class="stat-header">
+                        <div class="stat-label">Amount Wise</div>
+                        <div class="stat-icon">💰</div>
+                    </div>
+                    <div class="stat-value" id="amountWiseValue" style="font-size: 1.8rem;">
+                        {%- if stats.total_amount > 0 -%}
+                        ₹{{ "%.2f"|format(stats.total_amount) }}
+                        {%- else -%}
+                        -
+                        {%- endif -%}
+                    </div>
+                    <div class="stat-change" id="amountWiseDesc">
+                        {%- if stats.total_amount > 0 -%}
+                        {{ "%.2f"|format(stats.replied_amount_pct) }}% Replied (₹{{ "%.2f"|format(stats.replied_amount)
+                        }}) | {{ "%.2f"|format(stats.pending_amount_pct) }}% Pending (₹{{
+                        "%.2f"|format(stats.pending_amount) }})
+                        {%- else -%}
+                        Amount statistics
+                        {%- endif -%}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart and Table Section -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Bar Chart -->
+            <div
+                style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);">
+                <h3 style="font-size: 1.1rem; font-weight: 600; color: #1f2937; margin-bottom: 1rem;">Amount Wise
+                    Distribution</h3>
+                <div style="position: relative; height: 300px;">
+                    <canvas id="amountChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Records Table -->
+            <div
+                style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);">
+                <h3 style="font-size: 1.1rem; font-weight: 600; color: #1f2937; margin-bottom: 1rem;">Total Records</h3>
+                <div style="overflow-x: auto; max-height: 400px; overflow-y: auto;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.75rem;">
+                        <thead style="position: sticky; top: 0; background-color: #f3f4f6; z-index: 10;">
+                            <tr>
+                                <th
+                                    style="padding: 6px; text-align: left; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    Sr.</th>
+                                <th
+                                    style="padding: 6px; text-align: left; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    Batch</th>
+                                <th
+                                    style="padding: 6px; text-align: left; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    Entity</th>
+                                <th
+                                    style="padding: 6px; text-align: left; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    PAN</th>
+                                <th
+                                    style="padding: 6px; text-align: left; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    Party</th>
+                                <th
+                                    style="padding: 6px; text-align: left; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    Email</th>
+                                <th
+                                    style="padding: 6px; text-align: right; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    Amount</th>
+                                <th
+                                    style="padding: 6px; text-align: right; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    Total</th>
+                                <th
+                                    style="padding: 6px; text-align: right; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    Updated</th>
+                                <th
+                                    style="padding: 6px; text-align: center; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    Cr/Dr</th>
+                                <th
+                                    style="padding: 6px; text-align: left; border: 1px solid #ddd; font-weight: 600; font-size: 0.7rem;">
+                                    Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody">
+                            <tr>
+                                <td colspan="11" style="text-align: center; padding: 20px; color: #6b7280;">Loading...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <h2 class="section-title">📤 Upload Excel File for Bulk Email</h2>
+
+            <form id="uploadForm" method="POST" action="{{ url_for('admin.upload_excel') }}"
+                enctype="multipart/form-data">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📊</div>
+                    <div class="upload-text">Drag & Drop Excel File Here</div>
+                    <div class="upload-subtext">or click to browse (Excel files only: .xlsx, .xls)</div>
+                    <input type="file" name="excel_file" id="fileInput" class="file-input" accept=".xlsx,.xls" required>
+                </div>
+
+                <div id="selectedFile" class="selected-file" style="display: none;">
+                    <div class="file-info">
+                        <span style="font-size: 2rem;">📄</span>
+                        <div>
+                            <div class="file-name" id="fileName"></div>
+                            <div class="file-size" id="fileSize"></div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-remove" onclick="removeFile()">Remove</button>
+                </div>
+
+
+                <div class="button-group">
+                    <!-- <button type="submit" class="btn btn-primary">📤 Upload & Process</button> -->
+                    <button type="button" class="btn btn-primary" onclick="handleUploadClick()">📤 Upload &
+                        Process</button>
+                    <button type="button" class="btn btn-download" onclick="downloadTemplate()">📥 Download
+                        Template</button>
+                    <!-- New Ledger Upload button -->
+                    <!-- <button type="button" class="btn btn-success" onclick="ledgerFileInput.click()">
+                        📋 Upload Ledger
+                    </button> -->
+
+
+                </div>
+                <input type="file" id="ledgerFileInput" style="display:none;" accept=".xlsx,.xls">
+            </form>
+
+
+
+        </div>
+
+
+
+
+        <!-- Send Bulk Reminder -->
+        <div class="reminder-section">
+            <h2 class="section-title">⏰ Send Reminders</h2>
+            <div style="padding: 1.5rem; background: #e3f2fd; border-radius: 8px; border: 2px solid #90caf9;">
+                <h4 style="color: #1565c0; margin-bottom: 1rem;">🚀 Send Reminder</h4>
+                <p style="color: #1976d2; margin-bottom: 1rem;">Send reminder emails to pending confirmations</p>
+                <button class="btn btn-primary" onclick="openReminderModal()">📧 Send Reminders</button>
+            </div>
+
+            <!-- Reminder History Table -->
+            <div style="margin-top: 2rem;">
+                <h3 style="font-size: 1.2rem; font-weight: 600; color: #1f2937; margin-bottom: 1rem;">📋 Reminder
+                    History</h3>
+                <div
+                    style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+                        <thead>
+                            <tr style="background-color: #f3f4f6;">
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                    Sr. No.</th>
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                    Batch</th>
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                    Recipient Email</th>
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                    Entity Name</th>
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                    Party Name</th>
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                    Sent At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reminderHistoryBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 20px; color: #6b7280;">Loading...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Campaigns -->
+        <div class="campaigns-section">
+            <h2 class="section-title">📊 Active Email Campaigns</h2>
+
+            {% if campaigns %}
+            {% for campaign in campaigns %}
+            <div class="campaign-item">
+                <div class="campaign-info">
+                    <h4 style="cursor: pointer; color: #007bff; text-decoration: underline;"
+                        onclick="viewBatchDetails('{{ campaign.batch_name or campaign.name }}')">{{ campaign.batch_name
+                        or campaign.name }}</h4>
+                    <div class="campaign-meta">
+                        <span>📤 Sent: {{ campaign.sent }}</span>
+                        <span>📬 Replied: {{ campaign.replied }}</span>
+                        <span>⏳ Pending: {{ campaign.pending }}</span>
+                        <span>📅 {{ campaign.date }}</span>
+                    </div>
+                </div>
+                <div class="campaign-actions">
+                    <span class="campaign-status active">{{ campaign.status }}</span>
+                    <button class="btn btn-forward btn-small" onclick="forwardCampaignEmails({{ campaign.id }}, this)">
+                        📨 Forward Emails
+                        <span class="spinner"></span>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="text-align: center; color: #6b7280; padding: 2rem;">No active campaigns. Upload an Excel file to
+                start.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Batch Details Modal -->
+    <div id="batchModal"
+        style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); overflow: auto;">
+        <div
+            style="background-color: #fefefe; margin: 2% auto; padding: 20px; border: 1px solid #888; width: 90%; max-width: 1400px; border-radius: 12px; max-height: 90vh; overflow-y: auto;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; padding-bottom: 15px;">
+                <h2 style="margin: 0; color: #1f2937;" id="batchModalTitle">Batch Details</h2>
+                <span style="color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer;"
+                    onclick="closeBatchModal()">&times;</span>
+            </div>
+            <div id="batchTableContainer" style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+                    <thead>
+                        <tr style="background-color: #f3f4f6;">
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Sr.
+                                No.</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Entity Name</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">PAN
+                            </th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Party
+                                Name</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Email
+                            </th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Amount as per book</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Actual
+                                Difference</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Updated Amount</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Difference Explain</th>
+
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Start
+                                Date</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">End
+                                Date</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Type
+                            </th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Branch</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Remarks</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Sending Mail</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Done
+                            </th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Pending Replies</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Forward Email</th>
+                        </tr>
+                    </thead>
+                    <tbody id="batchTableBody">
+                        <tr>
+                            <td colspan="18" style="text-align: center; padding: 20px; color: #6b7280;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reminder Modal -->
+    <div id="reminderModal"
+        style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); overflow: auto;">
+        <div
+            style="background-color: #fefefe; margin: 5% auto; padding: 30px; border: 1px solid #888; width: 90%; max-width: 600px; border-radius: 12px;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #e5e7eb; padding-bottom: 15px;">
+                <h2 style="margin: 0; color: #1f2937;">📧 Send Reminders</h2>
+                <span style="color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer;"
+                    onclick="closeReminderModal()">&times;</span>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151;">Select
+                    Batch:</label>
+                <select id="reminderBatchSelect"
+                    style="width: 100%; padding: 0.75rem; border: 2px solid #d1d5db; border-radius: 8px; font-size: 1rem;">
+                    <option value="all">All Batches</option>
+                    {% for campaign in campaigns %}
+                    <option value="{{ campaign.name }}">{{ campaign.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151;">Send
+                    Option:</label>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <!-- <input type="radio" name="sendOption" value="all" checked style="margin-right: 10px; width: 18px; height: 18px;">
+                        <span>Send to all recipients in this batch</span> -->
+                    </label>
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="radio" name="sendOption" value="pending" checked
+                            style="margin-right: 10px; width: 18px; height: 18px;">
+                        <span>Send only to pending recipients in this batch</span>
+                    </label>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: flex; align-items: center; cursor: pointer; margin-bottom: 15px;">
+                    <input type="checkbox" id="sendNow" checked onchange="toggleScheduleFields()"
+                        style="margin-right: 10px; width: 18px; height: 18px;">
+                    <span style="font-weight: 600; color: #374151;">Send Now</span>
+                </label>
+
+                <div id="scheduleFields" style="display: none;">
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151;">Schedule
+                            Date:</label>
+                        <input type="date" id="scheduleDate"
+                            style="width: 100%; padding: 0.75rem; border: 2px solid #d1d5db; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151;">Schedule
+                            Time:</label>
+                        <input type="time" id="scheduleTime"
+                            style="width: 100%; padding: 0.75rem; border: 2px solid #d1d5db; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 25px;">
+                <button class="btn btn-secondary" onclick="closeReminderModal()"
+                    style="background: #6b7280;">Cancel</button>
+                <button class="btn btn-primary" onclick="submitReminder()">📧 Send Reminders</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtered Records Modal -->
+    <div id="filteredModal"
+        style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); overflow: auto;">
+        <div
+            style="background-color: #fefefe; margin: 2% auto; padding: 20px; border: 1px solid #888; width: 90%; max-width: 1400px; border-radius: 12px; max-height: 90vh; overflow-y: auto;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; padding-bottom: 15px;">
+                <h2 style="margin: 0; color: #1f2937;" id="filteredModalTitle">Records</h2>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button id="downloadFilteredBtn" class="btn btn-download" onclick="downloadFilteredRecords()"
+                        style="display: none;">📥 Download CSV</button>
+                    <span style="color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer;"
+                        onclick="closeFilteredModal()">&times;</span>
+                </div>
+            </div>
+            <div id="filteredTableContainer" style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+                    <thead>
+                        <tr style="background-color: #f3f4f6;">
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Sr.
+                                No.</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Batch
+                            </th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Entity Name</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">PAN
+                            </th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Party
+                                Name</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Email
+                            </th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Amount as per book</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Actual
+                                Difference</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Updated Amount</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Difference Explain</th>
+
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Start
+                                Date</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">End
+                                Date</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Type
+                            </th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Branch</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Remarks</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Sending Mail</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">Done
+                            </th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: 600;">
+                                Pending Replies</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filteredTableBody">
+                        <tr>
+                            <td colspan="18" style="text-align: center; padding: 20px; color: #6b7280;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // File Upload Handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const selectedFile = document.getElementById('selectedFile');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                displayFile(files[0]);
+            }
+        });
+
+        // -----------------------------------
+        function handleUploadClick() {
+            // If no file is selected, open file picker
+            if (!fileInput.files || fileInput.files.length === 0) {
+                fileInput.click();
+            } else {
+                // If file is already selected, submit the form
+                document.getElementById('uploadForm').submit();
+            }
+        }
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                displayFile(e.target.files[0]);
+                // Automatically submit after file selection
+                document.getElementById('uploadForm').submit();
+            }
+        });
+
+        function displayFile(file) {
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            selectedFile.style.display = 'flex';
+            uploadArea.style.display = 'none';
+        }
+
+        function removeFile() {
+            fileInput.value = '';
+            selectedFile.style.display = 'none';
+            uploadArea.style.display = 'block';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        function downloadTemplate() {
+            window.location.href = "{{ url_for('admin.download_template') }}";
+        }
+
+        // Open Reminder Modal
+        function openReminderModal() {
+            document.getElementById('reminderModal').style.display = 'block';
+        }
+
+        // Close Reminder Modal
+        function closeReminderModal() {
+            document.getElementById('reminderModal').style.display = 'none';
+        }
+
+        // Handle reminder submission
+        async function submitReminder() {
+            const batchName = document.getElementById('reminderBatchSelect').value;
+            const sendOption = document.querySelector('input[name="sendOption"]:checked').value;
+            const scheduleDate = document.getElementById('scheduleDate').value;
+            const scheduleTime = document.getElementById('scheduleTime').value;
+            const sendNow = document.getElementById('sendNow').checked;
+
+            if (!batchName || batchName === 'all') {
+                alert('Please select a batch');
+                return;
+            }
+
+            if (!sendNow && (!scheduleDate || !scheduleTime)) {
+                alert('Please select date and time for scheduling, or check "Send Now"');
+                return;
+            }
+
+            const reminderData = {
+                batch: batchName,
+                send_option: sendOption,
+                send_now: sendNow,
+                schedule_date: scheduleDate,
+                schedule_time: scheduleTime
+            };
+
+            try {
+                const response = await fetch('/reminders/api/send-reminders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(reminderData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`✅ ${result.message}\n\nSent: ${result.sent_count}\nFailed: ${result.failed_count}`);
+                    closeReminderModal();
+                    // Refresh reminder history
+                    loadReminderHistory();
+                } else {
+                    alert(`❌ Error: ${result.message}`);
+                }
+            } catch (error) {
+                alert(`❌ Error sending reminders: ${error.message}`);
+            }
+        }
+
+        // Toggle schedule fields
+        function toggleScheduleFields() {
+            const sendNow = document.getElementById('sendNow').checked;
+            const scheduleFields = document.getElementById('scheduleFields');
+            if (sendNow) {
+                scheduleFields.style.display = 'none';
+            } else {
+                scheduleFields.style.display = 'block';
+            }
+        }
+
+        // Load reminder history
+        async function loadReminderHistory() {
+            try {
+                const response = await fetch('/reminders/api/reminder-history');
+                const result = await response.json();
+
+                if (result.success && result.reminders) {
+                    const tbody = document.getElementById('reminderHistoryBody');
+                    if (result.reminders.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px; color: #6b7280;">No reminders sent yet.</td></tr>';
+                    } else {
+                        let html = '';
+                        result.reminders.forEach((reminder, index) => {
+                            html += `
+                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${index + 1}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${reminder.batch || 'All'}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${reminder.recipient_email || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${reminder.entity_name || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${reminder.party_name || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${reminder.sent_at || ''}</td>
+                                </tr>
+                            `;
+                        });
+                        tbody.innerHTML = html;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading reminder history:', error);
+            }
+        }
+
+        // Set minimum date to today
+        document.addEventListener('DOMContentLoaded', function () {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('scheduleDate');
+            if (dateInput) {
+                dateInput.setAttribute('min', today);
+            }
+            loadReminderHistory();
+
+            // Initialize chart and table - wait a bit for Chart.js to load
+            setTimeout(function () {
+                const batchFilter = document.getElementById('batchFilter');
+                const initialBatch = batchFilter ? batchFilter.value : 'all';
+                console.log('Initializing chart with batch:', initialBatch);
+                updateChartAndTable(initialBatch);
+            }, 500);
+        });
+
+        // Forward Campaign Emails via AWS SES
+        async function forwardCampaignEmails(campaignId, button) {
+            if (!confirm('Send confirmation emails to all recipients in this campaign via AWS SES?')) {
+                return;
+            }
+
+            // Show loading state
+            const spinner = button.querySelector('.spinner');
+            const originalText = button.innerHTML;
+            button.classList.add('sending');
+            spinner.style.display = 'inline-block';
+            button.disabled = true;
+
+            try {
+                const response = await fetch(`/admin/forward-emails/${campaignId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`✅ ${result.message}\n\nSent: ${result.sent_count}\nFailed: ${result.failed_count}`);
+                    window.location.reload();
+                } else {
+                    alert(`❌ Error: ${result.message}`);
+                }
+            } catch (error) {
+                alert(`❌ Error forwarding emails: ${error.message}`);
+            } finally {
+                // Reset button state
+                button.classList.remove('sending');
+                spinner.style.display = 'none';
+                button.disabled = false;
+            }
+        }
+
+        // Test SES Connection
+        async function testSESConnection() {
+            try {
+                const response = await fetch('/api/test-ses');
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`✅ AWS SES Connected Successfully!\n\n` +
+                        `Max 24hr Send: ${result.quota.max_24_hour_send}\n` +
+                        `Max Send Rate: ${result.quota.max_send_rate}/sec\n` +
+                        `Sent Last 24hrs: ${result.quota.sent_last_24_hours}`);
+                } else {
+                    alert(`❌ SES Connection Failed:\n${result.message}`);
+                }
+            } catch (error) {
+                alert(`❌ Error testing SES: ${error.message}`);
+            }
+        }
+
+        // View Batch Details
+        async function viewBatchDetails(batchName) {
+            const modal = document.getElementById('batchModal');
+            const modalTitle = document.getElementById('batchModalTitle');
+            const tableBody = document.getElementById('batchTableBody');
+
+            modalTitle.textContent = `Batch Details: ${batchName}`;
+            modal.style.display = 'block';
+
+            // Show loading
+            tableBody.innerHTML = '<tr><td colspan="18" style="text-align: center; padding: 20px; color: #6b7280;">Loading...</td></tr>';
+
+            try {
+                const response = await fetch(`/admin/api/batch/${encodeURIComponent(batchName)}`);
+                const result = await response.json();
+
+                if (result.success && result.records) {
+                    if (result.records.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="18" style="text-align: center; padding: 20px; color: #6b7280;">No records found.</td></tr>';
+                    } else {
+                        let html = '';
+                        result.records.forEach((record, index) => {
+                            const sendingMail = record.email_sent ? '✅ Yes' : '❌ No';
+                            const done = record.replied ? '✅ Done' : '❌ No';
+                            const pendingReplies = (!record.email_sent || !record.replied) ? '⏳ Pending' : '✅ Completed';
+                            const amountAsPerBook = record.amount || 0;
+                            const updatedAmount = record.total_amount || amountAsPerBook;
+                            const actualDifference = amountAsPerBook - updatedAmount;
+                            const differenceExplain = (record.total_additions || 0) - (record.total_subtractions || 0);
+
+                            html += `
+                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${index + 1}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.entity_name || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.entity_pan || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.party_name || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.email || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">₹${amountAsPerBook.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">₹${actualDifference.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">₹${updatedAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">₹${differenceExplain.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.start_date || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.end_date || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.confirmation_type || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.branch_details || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.remarks || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${sendingMail}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${done}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${pendingReplies}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">
+                                        <button class="btn btn-forward btn-small" onclick="forwardSingleEmail(${record.id}, this)" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                                            📨 Forward
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                        tableBody.innerHTML = html;
+                    }
+                } else {
+                    tableBody.innerHTML = '<tr><td colspan="18" style="text-align: center; padding: 20px; color: #ef4444;">Error loading batch details.</td></tr>';
+                }
+            } catch (error) {
+                tableBody.innerHTML = `<tr><td colspan="18" style="text-align: center; padding: 20px; color: #ef4444;">Error: ${error.message}</td></tr>`;
+            }
+        }
+
+        // Forward Single Email
+        async function forwardSingleEmail(confirmationId, button) {
+            if (!confirm('Send confirmation email to this recipient via AWS SES?')) {
+                return;
+            }
+
+            // Show loading state
+            const originalText = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '⏳ Sending...';
+            button.style.opacity = '0.6';
+
+            try {
+                const response = await fetch(`/admin/forward-single-email/${confirmationId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`✅ ${result.message}`);
+                    // Reload the batch details to update the status
+                    const batchName = document.getElementById('batchModalTitle').textContent.replace('Batch Details: ', '');
+                    viewBatchDetails(batchName);
+                } else {
+                    alert(`❌ Error: ${result.message}`);
+                }
+            } catch (error) {
+                alert(`❌ Error forwarding email: ${error.message}`);
+            } finally {
+                // Reset button state
+                button.disabled = false;
+                button.innerHTML = originalText;
+                button.style.opacity = '1';
+            }
+        }
+
+        // Close Batch Modal
+        function closeBatchModal() {
+            document.getElementById('batchModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('batchModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+            const filteredModal = document.getElementById('filteredModal');
+            if (event.target == filteredModal) {
+                filteredModal.style.display = 'none';
+            }
+            const reminderModal = document.getElementById('reminderModal');
+            if (event.target == reminderModal) {
+                reminderModal.style.display = 'none';
+            }
+        }
+
+        // View Filtered Records
+        let currentFilterType = '';
+        let currentBatchFilter = 'all';
+        async function viewFilteredRecords(filterType) {
+            currentFilterType = filterType;
+            // Get current batch filter value
+            const batchFilter = document.getElementById('batchFilter');
+            currentBatchFilter = batchFilter ? batchFilter.value : 'all';
+
+            const modal = document.getElementById('filteredModal');
+            const modalTitle = document.getElementById('filteredModalTitle');
+            const tableBody = document.getElementById('filteredTableBody');
+            const downloadBtn = document.getElementById('downloadFilteredBtn');
+
+            // Set title based on filter type and batch
+            const titles = {
+                'total': 'Total Emails',
+                'sent': 'Emails Sent',
+                'replied': 'Replies Received',
+                'pending': 'Pending Replies'
+            };
+
+            let title = titles[filterType] || 'Records';
+            if (currentBatchFilter && currentBatchFilter !== 'all') {
+                title += ` - ${currentBatchFilter}`;
+            }
+            modalTitle.textContent = title;
+            modal.style.display = 'block';
+
+            // Show download button
+            downloadBtn.style.display = 'inline-block';
+
+            // Show loading
+            tableBody.innerHTML = '<tr><td colspan="18" style="text-align: center; padding: 20px; color: #6b7280;">Loading...</td></tr>';
+
+            try {
+                // Pass batch filter as query parameter
+                const batchParam = currentBatchFilter && currentBatchFilter !== 'all'
+                    ? `?batch=${encodeURIComponent(currentBatchFilter)}`
+                    : '';
+                const response = await fetch(`/api/records/${filterType}${batchParam}`);
+                const result = await response.json();
+
+                if (result.success && result.records) {
+                    if (result.records.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="18" style="text-align: center; padding: 20px; color: #6b7280;">No records found.</td></tr>';
+                    } else {
+                        let html = '';
+                        result.records.forEach((record, index) => {
+                            const sendingMail = record.email_sent ? '✅ Yes' : '❌ No';
+                            const done = record.replied ? '✅ Done' : '❌ No';
+                            const pendingReplies = (!record.email_sent || !record.replied) ? '⏳ Pending' : '✅ Completed';
+                            const amountAsPerBook = record.amount || 0;
+                            const updatedAmount = record.total_amount || amountAsPerBook;
+                            const actualDifference = amountAsPerBook - updatedAmount;
+                            const differenceExplain = (record.total_additions || 0) - (record.total_subtractions || 0);
+
+                            html += `
+                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${index + 1}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.batch || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.entity_name || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.entity_pan || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.party_name || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.email || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">₹${amountAsPerBook.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">₹${actualDifference.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">₹${updatedAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">₹${differenceExplain.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.start_date || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.end_date || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.confirmation_type || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.branch_details || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${record.remarks || ''}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${sendingMail}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${done}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">${pendingReplies}</td>
+                                </tr>
+                            `;
+                        });
+                        tableBody.innerHTML = html;
+                    }
+                } else {
+                    tableBody.innerHTML = '<tr><td colspan="18" style="text-align: center; padding: 20px; color: #ef4444;">Error loading records.</td></tr>';
+                }
+            } catch (error) {
+                tableBody.innerHTML = `<tr><td colspan="18" style="text-align: center; padding: 20px; color: #ef4444;">Error: ${error.message}</td></tr>`;
+            }
+        }
+
+        // Close Filtered Modal
+        function closeFilteredModal() {
+            document.getElementById('filteredModal').style.display = 'none';
+        }
+
+        // Download Filtered Records
+        function downloadFilteredRecords() {
+            if (!currentFilterType) return;
+            // Get current batch filter value
+            const batchFilter = document.getElementById('batchFilter');
+            const batchValue = batchFilter ? batchFilter.value : 'all';
+
+            // Pass batch filter as query parameter
+            const batchParam = batchValue && batchValue !== 'all'
+                ? `?batch=${encodeURIComponent(batchValue)}`
+                : '';
+            window.location.href = `/api/download-records/${currentFilterType}${batchParam}`;
+        }
+
+        // Batch Filter Change Handler
+        document.getElementById('batchFilter').addEventListener('change', async function () {
+            const batchName = this.value;
+            currentBatchFilter = batchName; // Update global batch filter
+            await updateStatsByCampaign(batchName);
+            await updateChartAndTable(batchName);
+        });
+
+        // Chart instance
+        let amountChart = null;
+
+        // Update Chart and Table
+        async function updateChartAndTable(batchName) {
+            try {
+                console.log('Updating chart and table for batch:', batchName);
+
+                // Fetch stats for chart
+                const statsResponse = await fetch(`/admin/api/stats/${encodeURIComponent(batchName)}`);
+                const statsData = await statsResponse.json();
+                console.log('Chart data received:', statsData);
+
+                // Fetch records for table
+                const batchParam = batchName && batchName !== 'all'
+                    ? `?batch=${encodeURIComponent(batchName)}`
+                    : '';
+                const recordsResponse = await fetch(`/api/records/total${batchParam}`);
+                const recordsResult = await recordsResponse.json();
+                console.log('Records data received:', recordsResult);
+
+                if (statsResponse.ok) {
+                    // Update Chart
+                    const totalAmount = statsData.total_amount || 0;
+                    const repliedAmount = statsData.replied_amount || 0;
+                    const pendingAmount = statsData.pending_amount || 0;
+                    const repliedPct = statsData.replied_amount_pct || 0;
+                    const pendingPct = statsData.pending_amount_pct || 0;
+
+                    const ctx = document.getElementById('amountChart');
+                    if (!ctx) {
+                        console.error('Chart canvas element not found');
+                        return;
+                    }
+
+                    // Check if Chart is available
+                    if (typeof Chart === 'undefined') {
+                        console.error('Chart.js library not loaded, retrying in 1 second...');
+                        setTimeout(() => updateChartAndTable(batchName), 1000);
+                        return;
+                    }
+
+                    // Destroy existing chart if it exists
+                    if (amountChart) {
+                        try {
+                            amountChart.destroy();
+                        } catch (e) {
+                            console.warn('Error destroying chart:', e);
+                        }
+                        amountChart = null;
+                    }
+
+                    // Store values for use in callbacks
+                    const chartRepliedPct = repliedPct;
+                    const chartPendingPct = pendingPct;
+
+                    amountChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Replied', 'Pending'],
+                            datasets: [{
+                                label: 'Amount (₹)',
+                                data: [repliedAmount, pendingAmount],
+                                backgroundColor: ['#3b82f6', '#f59e0b'],
+                                borderColor: ['#2563eb', '#d97706'],
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            layout: {
+                                padding: {
+                                    top: 30
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    display: false
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (context) {
+                                            const value = context.parsed.y;
+                                            const pct = context.dataIndex === 0 ? chartRepliedPct : chartPendingPct;
+                                            return `₹${value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${pct.toFixed(1)}%)`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function (value) {
+                                            return '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+                                        }
+                                    }
+                                }
+                            },
+                            animation: {
+                                onComplete: function (animation) {
+                                    try {
+                                        // In Chart.js v4, the chart is available via animation.chart
+                                        const chart = animation.chart || amountChart;
+                                        if (!chart || !chart.ctx) {
+                                            return;
+                                        }
+                                        const ctx = chart.ctx;
+                                        ctx.save();
+                                        ctx.font = 'bold 11px Arial';
+                                        ctx.textAlign = 'center';
+                                        ctx.textBaseline = 'middle';
+                                        ctx.fillStyle = '#1f2937';
+
+                                        chart.data.datasets.forEach((dataset, i) => {
+                                            const meta = chart.getDatasetMeta(i);
+                                            meta.data.forEach((bar, index) => {
+                                                const value = dataset.data[index];
+                                                const pct = index === 0 ? chartRepliedPct : chartPendingPct;
+                                                const x = bar.x;
+                                                const y = bar.y;
+
+                                                // Amount on top
+                                                ctx.fillText(
+                                                    `₹${value.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`,
+                                                    x, y - 20
+                                                );
+                                                // Percentage below amount
+                                                ctx.fillText(
+                                                    `${pct.toFixed(1)}%`,
+                                                    x, y - 5
+                                                );
+                                            });
+                                        });
+                                        ctx.restore();
+                                    } catch (err) {
+                                        console.error('Error drawing chart labels:', err);
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Update Records Table
+                const tbody = document.getElementById('recordsTableBody');
+                if (!tbody) {
+                    console.error('Records table body not found');
+                    return;
+                }
+
+                if (recordsResult.success && recordsResult.records) {
+                    if (recordsResult.records.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 20px; color: #6b7280;">No records found.</td></tr>';
+                    } else {
+                        let html = '';
+                        recordsResult.records.forEach((record, index) => {
+                            const totalAmount = record.total_amount || record.amount || 0;
+                            const updatedAmount = record.updated_amount || 0;
+                            const crDr = record.cr_dr || '';
+                            const status = record.replied ? '✅ Done' : (record.email_sent ? '⏳ Pending' : '❌ Not Sent');
+
+                            html += `
+                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                    <td style="padding: 6px; border: 1px solid #ddd;">${index + 1}</td>
+                                    <td style="padding: 6px; border: 1px solid #ddd; font-size: 0.7rem;">${record.batch || ''}</td>
+                                    <td style="padding: 6px; border: 1px solid #ddd; font-size: 0.7rem;">${(record.entity_name || '').substring(0, 15)}${(record.entity_name || '').length > 15 ? '...' : ''}</td>
+                                    <td style="padding: 6px; border: 1px solid #ddd; font-size: 0.7rem;">${record.entity_pan || ''}</td>
+                                    <td style="padding: 6px; border: 1px solid #ddd; font-size: 0.7rem;">${(record.party_name || '').substring(0, 12)}${(record.party_name || '').length > 12 ? '...' : ''}</td>
+                                    <td style="padding: 6px; border: 1px solid #ddd; font-size: 0.7rem;">${(record.email || '').substring(0, 15)}${(record.email || '').length > 15 ? '...' : ''}</td>
+                                    <td style="padding: 6px; border: 1px solid #ddd; text-align: right; font-size: 0.7rem;">₹${record.amount.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                                    <td style="padding: 6px; border: 1px solid #ddd; text-align: right; font-size: 0.7rem;">₹${totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                                    <td style="padding: 6px; border: 1px solid #ddd; text-align: right; font-size: 0.7rem;">₹${updatedAmount.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                                    <td style="padding: 6px; border: 1px solid #ddd; text-align: center; font-size: 0.7rem;">${crDr}</td>
+                                    <td style="padding: 6px; border: 1px solid #ddd; font-size: 0.7rem;">${status}</td>
+                                </tr>
+                            `;
+                        });
+                        tbody.innerHTML = html;
+                    }
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 20px; color: #ef4444;">Error loading records.</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error updating chart and table:', error);
+                const tbody = document.getElementById('recordsTableBody');
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 20px; color: #ef4444;">Error loading data: ' + error.message + '</td></tr>';
+                }
+            }
+        }
+
+        // Update Stats by Campaign
+        async function updateStatsByCampaign(batchName) {
+            try {
+                const response = await fetch(`/admin/api/stats/${encodeURIComponent(batchName)}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Update all stat cards
+                    document.getElementById('statTotal').textContent = data.total || 0;
+                    document.getElementById('statSent').textContent = data.sent || 0;
+                    document.getElementById('statReplied').textContent = data.replied || 0;
+                    document.getElementById('statPending').textContent = data.pending || 0;
+
+                    // Update response rate
+                    const responseRateText = data.response_rate > 0
+                        ? `↑ Response rate: ${data.response_rate}%`
+                        : 'No responses yet';
+                    document.getElementById('statResponseRate').textContent = responseRateText;
+
+                    // Update Amount Wise card
+                    if (!data.total_amount || data.total_amount === 0) {
+                        document.getElementById('amountWiseValue').textContent = '-';
+                        document.getElementById('amountWiseDesc').textContent = 'Amount statistics';
+                    } else {
+                        // Format total amount
+                        const totalAmountFormatted = '₹' + data.total_amount.toLocaleString('en-IN', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+
+                        // Show percentage breakdown
+                        const amountDesc = `${data.replied_amount_pct}% Replied (₹${data.replied_amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}) | ${data.pending_amount_pct}% Pending (₹${data.pending_amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
+
+                        document.getElementById('amountWiseValue').textContent = totalAmountFormatted;
+                        document.getElementById('amountWiseDesc').textContent = amountDesc;
+                    }
+                } else {
+                    console.error('Error fetching stats:', data.error);
+                    alert('Error loading statistics. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error loading statistics. Please try again.');
+            }
+        }
+    </script>
+</body>
+
+</html>

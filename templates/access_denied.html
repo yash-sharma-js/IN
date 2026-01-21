@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied - Email Confirmation System</title>
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f4f6f9;  /* Light gray-blue background, common for clean login pages */
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .container {
+        background: white;
+        border-radius: 12px;  /* Slightly more rounded like the image */
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);  /* Subtle floating shadow */
+        padding: 40px;  /* Reduced from 50px for compactness */
+        max-width: 450px;  /* Narrower to match login form width */
+        text-align: center;
+    }
+    .icon {
+        font-size: 70px;  /* Slightly smaller */
+        color: #6c757d;  /* Gray instead of red */
+        margin-bottom: 20px;
+    }
+    h1 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 28px;  /* Smaller heading */
+    }
+    p {
+        color: #555;  /* Darker gray */
+        line-height: 1.6;
+        margin-bottom: 20px;
+        font-size: 16px;
+    }
+
+    /* Remove or hide the alert if not needed (it doesn't match the clean look) */
+    .alert {
+        display: none;  /* Or remove this entire block if no flashed messages */
+    }
+
+    /* Simplify or remove info-box (not present in target image) */
+    .info-box {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 30px;
+        text-align: left;
+    }
+    .info-box h3 {
+        color: #495057;
+        margin-bottom: 15px;
+    }
+    .info-box li:before {
+        color: #007bff;  /* Blue checkmarks to match button */
+    }
+
+    /* Optional: If you add actual input fields later, style them like the image */
+    input[type="email"], input[type="password"] {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        font-size: 16px;
+    }
+    button, .btn {  /* If you add a button */
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 12px;
+        width: 100%;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    button:hover, .btn:hover {
+        background: #0056b3;
+    }
+    a {
+        color: #007bff;
+        text-decoration: none;
+    }
+    a:hover {
+        text-decoration: underline;
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">🔒</div>
+        <h1>Access Denied</h1>
+        <p>You need a valid confirmation link to access this system.</p>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="info-box">
+            <h3>How to Access:</h3>
+            <ul>
+                <li>Check your email for the confirmation link</li>
+                <li>Click on the confirmation link sent to your registered email</li>
+                <li>The link will grant you access to the confirmation system</li>
+                <li>If you haven't received an email, please contact your administrator</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

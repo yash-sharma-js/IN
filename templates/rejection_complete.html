@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rejection Confirmed</title>
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f8f9fa;  
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .container {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        padding: 50px;
+        max-width: 620px;
+        text-align: center;
+    }
+
+    .icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+        color: #dc3545;  
+    }
+
+    h1 {
+        color: #343a40;
+        margin-bottom: 20px;
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+    p {
+        color: #495057;
+        line-height: 1.7;
+        margin-bottom: 15px;
+        font-size: 16px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        background: #dc3545;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 30px;
+        font-weight: 600;
+        margin: 20px 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 14px;
+    }
+
+    .reason-box {
+        background: #fee2e2;
+        border: 2px solid #f5c6cb;
+        border-left: 5px solid #ef4444;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 25px 0;
+        text-align: left;
+    }
+
+    .reason-box strong {
+        color: #991b1b;
+        display: block;
+        margin-bottom: 10px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .reason-box p {
+        color: #991b1b;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .info-box {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 25px;
+        margin: 30px 0;
+        text-align: left;
+        border: 1px solid #dee2e6;
+    }
+
+    .info-box h3 {
+        color: #343a40;
+        margin-bottom: 15px;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .next-steps {
+        background: #e3f2fd;
+        border-left: 5px solid #007bff;
+        border-radius: 10px;
+        padding: 25px;
+        margin: 30px 0;
+        text-align: left;
+    }
+
+    .next-steps h3 {
+        color: #1565c0;
+        margin-bottom: 15px;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .next-steps ul {
+        list-style: none;
+        padding-left: 0;
+        margin-top: 10px;
+    }
+
+    .next-steps li {
+        padding: 10px 0 10px 30px;
+        color: #1976d2;
+        position: relative;
+        font-size: 15px;
+    }
+
+    .next-steps li:before {
+        content: "→";
+        position: absolute;
+        left: 0;
+        color: #007bff;
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+    .logout-btn {
+        margin-top: 30px;
+        padding: 16px 45px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .logout-btn:hover {
+        background: #0056b3;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
+    }
+    @media (max-width: 480px) {
+    .container {
+        padding: 40px 30px;
+        margin: 20px;
+    }
+    h1 {
+        font-size: 28px;
+    }
+    .icon {
+        font-size: 70px;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">❌</div>
+        <h1>Confirmation Rejected</h1>
+        <div class="status-badge">Rejection Recorded</div>
+        
+        <p>Your rejection has been successfully recorded in our system.</p>
+        
+        {% if rejection_reason %}
+        <div class="reason-box">
+            <strong>Your Rejection Reason:</strong>
+            <p>{{ rejection_reason }}</p>
+        </div>
+        {% endif %}
+        
+        <div class="info-box">
+            <h3>What Happens Next?</h3>
+            <p>Our team has been notified of your rejection. They will review your reason and may contact you for further clarification or to resolve any discrepancies.</p>
+        </div>
+        
+        <div class="next-steps">
+            <h3>Next Steps:</h3>
+            <ul>
+                <li>An email notification has been sent to the relevant department</li>
+                <li>Our team will review your rejection reason</li>
+                <li>You may be contacted for additional information</li>
+                <li>A revised confirmation may be sent to you if applicable</li>
+            </ul>
+        </div>
+        
+        <a href="/logout" class="logout-btn">Close & Logout</a>
+    </div>
+</body>
+</html>

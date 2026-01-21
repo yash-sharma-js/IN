@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Audit Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background:white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 460px;
+            padding: 30px 35px;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            background: #007bff;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.25);
+        }
+
+        .logo svg {
+            width: 38px;
+            height: 38px;
+            color: white;
+        }
+
+        h1 {
+            color: #1a202c;
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color:#718096;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Error and Success Messages */
+        .message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            animation: shake 0.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .error-message {
+            background:#fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            color: #2d3748;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="email"],
+        input[type="password"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #007bff;
+            background: white;
+            box-shadow:0 0 0 4px rgba(0, 123, 255, 0.15);
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .remember-me input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #007bff;
+        }
+
+        .remember-me label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 14px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .forgot-password {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .forgot-password:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .login-btn:hover {
+            transform: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 28px;
+            padding: 14px;
+            background: #e3f2fd;
+            border-radius: 10px;
+            border: 1px solid #90caf9;
+        }
+
+        .security-badge::before {
+            content: '🔒';
+            font-size: 18px;
+        }
+
+        .security-badge span {
+            color: #22543d;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 24px;
+            color: #718096;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .footer-text a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer-text a:hover {
+            text-decoration: underline;
+        }
+
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading .spinner {
+            display: block;
+        }
+
+        .loading .btn-text {
+            display: none;
+        }
+
+        /* Role Info Box */
+        .role-info {
+            background: #e3f2fd;
+            border: 2px solid #fbbf24;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .role-info h3 {
+            color: #1565c0;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-info ul {
+            list-style: none;
+            padding: 0;
+        }
+        .logo {
+            width: 100px;
+            height: 90px;
+        }
+
+        .logo-video {
+            width: 100px;
+            height: 100px;
+            
+        }
+        .logo {
+        width: 88px;
+        height: 78px;
+        margin: 0 auto 18px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: transparent;   /* ✅ REMOVE blue */
+        box-shadow: none;           /* ✅ REMOVE shadow */
+        border-radius: 0;           /* optional */
+    }
+
+        .role-info li {
+            color: #1976d2;
+            font-size: 12px;
+            margin-bottom: 6px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .role-info li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 40px 30px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .remember-forgot {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-section">
+            <!-- <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </div> -->
+            <div class="logo">
+            <video
+                class="logo-video"
+                autoplay
+                muted
+                loop
+                playsinline>
+                <source src="{{ url_for('static', filename='videos/logo.mp4') }}" type="video/mp4">
+            </video>
+        </div>
+
+            <h1>E-Confirmation System</h1>
+            <!-- <p class="subtitle">Secure Admin & Super Admin Portal</p> -->
+        </div>
+
+        <!-- Access Information -->
+        <!-- <div class="role-info">
+            <h3>🔐 Authorized Access Only</h3>
+            <ul>
+                <li><strong>Super Admin:</strong> Full system control & user management</li>
+                <li><strong>Admin:</strong> Bulk email operations & confirmations</li>
+            </ul>
+        </div> -->
+
+        <!-- Error/Success Messages -->
+        {% if error %}
+        <div class="message error-message">
+            <span style="font-size: 18px;">❌</span>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="message {{ category }}-message">
+                    {% if category == 'success' %}
+                    <span style="font-size: 18px;">✓</span>
+                    {% else %}
+                    <span style="font-size: 18px;">❌</span>
+                    {% endif %}
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Login Form -->
+        <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div class="input-wrapper">
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="admin@company.com" 
+                        required 
+                        autofocus
+                        value="{{ request.form.get('email', '') }}"
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        placeholder="Enter your secure password" 
+                        required
+                    >
+                </div>
+            </div>
+
+            <!-- <div class="form-group">
+                <label for="designation">Designation</label>
+                <div class="input-wrapper">
+                    <select id="designation" name="designation" required>
+                        <option value="">Select Designation</option>
+                        <option value="Admin">Admin</option>
+                        <option value="Super Admin">Super Admin</option>
+                    </select>
+                </div>
+            </div> -->
+
+            <div class="remember-forgot">
+                <div class="remember-me">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Remember me</label>
+                </div>
+                <a href="#" class="forgot-password" onclick="handleForgotPassword(); return false;">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginButton">
+                <span class="btn-text">Sign In to Portal</span>
+                <div class="spinner"></div>
+            </button>
+            <div class="text-center mt-3">
+                <p>Don't have an account? <a href="{{ url_for('register') }}">Register here</a></p>
+            </div>
+        </form>
+
+        <!-- <div class="security-badge">
+            <span>Secured with 256-bit SSL Encryption</span>
+        </div> -->
+
+        <p class="footer-text">
+            Need assistance? <a href="#" onclick="handleSupport(); return false;">Contact IT Support</a>
+        </p>
+    </div>
+
+    <script>
+        // Add loading animation on form submit
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            const button = document.getElementById('loginButton');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const designation = document.getElementById('designation').value;
+
+            if (email && password && designation) {
+                button.classList.add('loading');
+                button.disabled = true;
+            }
+        });
+
+        // Auto-hide messages after 6 seconds
+        window.addEventListener('DOMContentLoaded', function() {
+            const messages = document.querySelectorAll('.message');
+            messages.forEach(function(msg) {
+                setTimeout(function() {
+                    msg.style.transition = 'opacity 0.5s, transform 0.5s';
+                    msg.style.opacity = '0';
+                    msg.style.transform = 'translateY(-10px)';
+                    setTimeout(function() {
+                        msg.remove();
+                    }, 500);
+                }, 6000);
+            });
+        });
+
+        // Forgot password handler
+        function handleForgotPassword() {
+            alert('🔒 Password Reset Request\n\nPlease contact your IT administrator or Super Admin for password reset assistance.\n\nEmail: support@auditsystem.com\nPhone: +91-XXXX-XXXXXX');
+        }
+
+        // Support handler
+        function handleSupport() {
+            alert('📞 IT Support Contact\n\nEmail: support@auditsystem.com\nPhone: +91-XXXX-XXXXXX\n\nSupport Hours: Mon-Fri, 9:00 AM - 6:00 PM IST');
+        }
+
+        // Prevent back button after logout
+        window.addEventListener('load', function() {
+            if (window.location.href.indexOf('logout') > -1) {
+                window.history.pushState(null, '', window.location.href);
+                window.onpopstate = function() {
+                    window.history.pushState(null, '', window.location.href);
+                };
+            }
+        });
+    </script>
+</body>
+</html>

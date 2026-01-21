@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+
+{% block title %}Reconciliation - Confirmation Response{% endblock %}
+
+{% block content %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .navbar {
+        background: #007bff !important;
+        padding: 1.5rem 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .navbar-brand {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white !important;
+    }
+
+    .btn-outline-light {
+        padding: 0.5rem 1.25rem;
+        border: 2px solid white;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-light:hover {
+        background: white;
+        color: #007bff;
+        font-weight: 700;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+    }
+
+    .card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    h4 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 1rem;
+    }
+
+    .badge {
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+    }
+
+    .alert {
+        border-radius: 8px;
+        border: 2px solid;
+        padding: 1rem 1.5rem;
+        font-weight: 500;
+    }
+
+    .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+        border-color: #10b981;
+    }
+
+    .nav-tabs {
+        border-bottom: 2px solid #e5e7eb;
+        margin-bottom: 1.5rem;
+    }
+
+    .nav-tabs .nav-link {
+        color: #6b7280;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+    }
+
+    .nav-tabs .nav-link:hover {
+        color: #007bff;
+        border-bottom-color: #007bff;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: #007bff;
+        background: transparent;
+        border-bottom-color: #007bff;
+    }
+
+    .table {
+        margin: 0;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .table thead {
+        background: #f9fafb;
+    }
+
+    .table th {
+        font-weight: 600;
+        color: #374151;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        padding: 1rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .table td {
+        padding: 1rem;
+        color: #1f2937;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: middle;
+    }
+
+    .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .table-info {
+        background: #dbeafe !important;
+    }
+
+    .table-warning {
+        background: #fef3c7 !important;
+    }
+
+    .form-control {
+        border: 2px solid #d1d5db;
+        border-radius: 6px;
+        padding: 0.75rem;
+        transition: all 0.3s;
+        font-size: 0.875rem;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .form-control-sm {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .btn-primary {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #0056b3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+    }
+
+    .btn-outline-primary {
+        background: transparent;
+        color: #007bff;
+        border: 2px solid #007bff;
+    }
+
+    .btn-outline-primary:hover {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-outline-secondary {
+        background: transparent;
+        color: #6b7280;
+        border: 2px solid #d1d5db;
+    }
+
+    .btn-outline-secondary:hover {
+        background: #6b7280;
+        color: white;
+    }
+
+    .btn-outline-info {
+        background: transparent;
+        color: #0891b2;
+        border: 2px solid #0891b2;
+    }
+
+    .btn-outline-info:hover {
+        background: #0891b2;
+        color: white;
+    }
+
+    .btn-outline-danger {
+        background: transparent;
+        color: #dc2626;
+        border: 2px solid #dc2626;
+    }
+
+    .btn-outline-danger:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+        padding: 1.5rem;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .modal-title {
+        font-weight: 700;
+        color: #1f2937;
+        font-size: 1.25rem;
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    .modal-footer {
+        background: #f9fafb;
+        border-top: 2px solid #e5e7eb;
+        padding: 1rem 1.5rem;
+        border-radius: 0 0 12px 12px;
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 0 1rem;
+        }
+        .card-body {
+            padding: 1rem;
+        }
+        h4 {
+            font-size: 1.5rem;
+        }
+        .d-flex.gap-2 {
+            flex-direction: column;
+            width: 100%;
+        }
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('confirmations.customer_dashboard') }}">Reconciliation</a>
+
+        <div class="d-flex align-items-center">
+            <a href="{{ url_for('confirmations.customer_dashboard') }}" class="btn btn-outline-light">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-11">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h4 class="mb-2">
+                            Reconciliation <span class="badge bg-warning text-dark"></span>
+                        </h4>
+                        <div class="alert alert-success mb-0">
+                            <i class="bi bi-info-circle me-2"></i>Kindly enter the details to submit your confirmation.
+                        </div>
+                    </div>
+
+                    <ul class="nav nav-tabs mb-4">
+                        <!-- <li class="nav-item">
+                            <a class="nav-link active" id="debtor-tab" data-bs-toggle="tab" href="#debtor" role="tab">
+                                Debtor
+                            </a>
+                        </li> -->
+                    </ul>
+
+                    <form id="reconciliationForm">
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="debtor" role="tabpanel">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th style="width: 30%;">Particulars</th>
+                                                <th style="width: 25%;" class="text-end">As per Confirmer Amount In INR</th>
+                                                <th style="width: 45%;">Attachments & Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <strong>Balance as per {% if users and users.entity_name %}{{ users.entity_name }}{% else %}Company{% endif %}</strong>
+                                                </td>
+                                                <td class="text-end">
+                                                    <strong id="confirmerBalance">{{ confirmer_amount }}</strong>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+
+                                            <tr id="addRowTemplate" style="display: none;">
+                                                <td>
+                                                    <input type="text" class="form-control form-control-sm add-particulars" placeholder="Enter particulars">
+                                                </td>
+                                                <td class="text-end">
+                                                    <input type="number" step="0.01" class="form-control form-control-sm text-end add-amount" placeholder="0.00" value="0">
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex gap-2 align-items-center">
+                                                        <button type="button" class="btn btn-sm btn-outline-info details-btn">
+                                                            <i class="bi bi-info-circle"></i> Add
+                                                        </button>
+                                                        <!-- <button type="button" class="btn btn-sm btn-primary attachment-btn">
+                                                            <i class="bi bi-plus"></i>
+                                                        </button> -->
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary" id="addAddRow">
+                                                        <i class="bi bi-plus-circle me-1"></i>Add
+                                                    </button>
+                                                </td>
+                                                <td class="text-end">
+                                                    <strong id="totalAdditions">0.00</strong>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+
+                                            <tr id="lessRowTemplate" style="display: none;">
+                                                <td>
+                                                    <input type="text" class="form-control form-control-sm less-particulars" placeholder="Enter particulars">
+                                                </td>
+                                                <td class="text-end">
+                                                    <input type="number" step="0.01" class="form-control form-control-sm text-end less-amount" placeholder="0.00" value="0">
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex gap-2 align-items-center">
+                                                        <button type="button" class="btn btn-sm btn-outline-info details-btn">
+                                                            <i class="bi bi-info-circle"></i>Add
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-primary attachment-btn">
+                                                            <i class="bi bi-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" id="addLessRow">
+                                                        <i class="bi bi-dash-circle me-1"></i>Less
+                                                    </button>
+                                                </td>
+                                                <td class="text-end">
+                                                    <strong id="totalSubtractions">0.00</strong>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+
+                                            <tr class="table-info">
+                                                <td>
+                                                    <strong>Reconciled balance</strong>
+                                                </td>
+                                                <td class="text-end">
+                                                    <strong id="reconciledBalance">0.00</strong>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>
+                                                    <strong>Balance as per {% if users and users.entity_name %}{{ users.entity_name }}{% else %}Auditee Company{% endif %}</strong>
+                                                </td>
+                                                <td class="text-end">
+                                                    <strong id="auditeeBalance">{{ auditee_amount }}</strong>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+
+                                            <tr class="table-warning">
+                                                <td>
+                                                    <strong>Unreconciled difference</strong>
+                                                </td>
+                                                <td class="text-end">
+                                                    <strong id="unreconciledDifference">0.00</strong>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="mb-3">
+                                    <button type="button" class="btn btn-primary" id="generalRemarkBtn">
+                                        <i class="bi bi-chat-left-text me-2"></i>General Remark
+                                    </button>
+                                </div>
+
+                                <div class="modal fade" id="generalRemarkModal" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">General Remark</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <textarea class="form-control" id="generalRemarkText" rows="5" placeholder="Enter general comment"></textarea>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <button type="button" class="btn btn-primary" id="saveGeneralRemark">Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="modal fade" id="detailsModal" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Details & Attachments</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Description</label>
+                                                    <textarea class="form-control" id="detailsDescription" rows="3" placeholder="Enter description"></textarea>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Attach File</label>
+                                                    <input type="file" class="form-control" id="detailsFileInput">
+                                                    <small class="text-muted">You can attach any file type</small>
+                                                </div>
+                                                <div id="attachedFilesList" class="mb-3"></div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <button type="button" class="btn btn-primary" id="saveDetails">Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                            <div></div>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('confirmations.customer_dashboard') }}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-skip-forward me-2"></i>Skip
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2"></i>Submit
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/reconciliation.js"></script>
+{% endblock %}

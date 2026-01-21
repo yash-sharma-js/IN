@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Details - {{ document.entity_name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: #007bff;
+            color : white;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .btn-back {
+            padding: 0.5rem 1.25rem;
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-back:hover {
+            background: white;
+            transform: translateY(-1px);
+            color: Black
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #343a40;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .signature-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .signature-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .signature-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1e40af;
+            font-family: 'Brush Script MT', cursive;
+            margin-bottom: 1rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 0.375rem;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            color: #212529;
+            font-weight: 500;
+        }
+
+        .info-value.highlight {
+            background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.875rem;
+            color : #1565c0
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-badge.sealed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #92400e;
+        }
+
+        .status-badge.response {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* Table */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background:#f8fafc;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #374151;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        tbody tr:hover {
+            background: #f1f5f9;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background:white;
+            color: #6c757d;
+            border: 1px solid #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #198754;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        /* Remarks Box */
+        .remarks-box {
+            background: #e3f2fd;
+            border:2px solid #90caf9;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .remarks-box strong {
+            color:#1565c0;
+        }
+
+        .remarks-box p {
+            color: #1976d2;
+            margin-top: 0.5rem;
+        }
+
+        /* Response Section */
+        .response-section {
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .response-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #065f46;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="logo">📋</div>
+                <h1 class="header-title">Document Details</h1>
+            </div>
+            <a href="{{ url_for('dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Document Information Card -->
+        <div class="card">
+            <div class="signature-section">
+                <div class="signature-label">Computerised Sign By</div>
+                <div class="signature-name">{{ document.party_name or document.entity_name }}</div>
+                {% if document.status == 'sealed' %}
+                <span class="status-badge sealed">✓ Sealed</span>
+                {% elif document.status == 'response-received' %}
+                <span class="status-badge response">✓ Response Received</span>
+                {% else %}
+                <span class="status-badge pending">⏳ Pending</span>
+                {% endif %}
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Entity Name</div>
+                    <div class="info-value">{{ document.entity_name }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Party Name</div>
+                    <div class="info-value">{{ document.party_name or 'N/A' }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Amount</div>
+                    <div class="info-value">{{ document.currency }} {{ "{:,.2f}".format(document.amount) }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Confirmation Type</div>
+                    <div class="info-value">{{ document.confirmation_type }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">PAN</div>
+                    <div class="info-value">{{ document.entity_pan or 'N/A' }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Sent Date</div>
+                    <div class="info-value">{{ document.sent_date }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Sent To</div>
+                    <div class="info-value">{{ document.sent_to or 'N/A' }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Sent By</div>
+                    <div class="info-value">{{ document.sent_by or 'N/A' }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Branch Details</div>
+                    <div class="info-value">{{ document.branch_details or 'N/A' }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Document ID</div>
+                    <div class="info-value highlight">#{{ document.id }}</div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="window.print()">
+                    📥 Download Copy
+                </button>
+                <button class="btn btn-secondary">
+                    ✏️ Edit
+                </button>
+                <button class="btn btn-secondary">
+                    ⋮ More Options
+                </button>
+            </div>
+        </div>
+
+        <!-- Confirmation Log Card -->
+        {% if logs %}
+        <div class="card">
+            <h2 class="card-title">Confirmation Log</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Activity</th>
+                            <th>Entity Role</th>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Email</th>
+                            <th>IP Address</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td><strong>{{ log.activity }}</strong></td>
+                            <td>{{ log.entity_role }}</td>
+                            <td>{{ log.name }}</td>
+                            <td>{{ log.role }}</td>
+                            <td style="font-size: 0.75rem;">{{ log.email }}</td>
+                            <td style="font-family: monospace; font-size: 0.75rem;">{{ log.ip_address }}</td>
+                            <td style="font-size: 0.75rem;">{{ log.date_time }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Remarks & Response Card -->
+        {% if document.remarks or response %}
+        <div class="card">
+            <h2 class="card-title">Request Details & Response</h2>
+
+            {% if document.ledger_file %}
+            <div style="margin-bottom: 1rem;">
+                <button class="btn btn-success">
+                    📄 {{ document.ledger_file }} ↓
+                </button>
+            </div>
+            {% endif %}
+
+            {% if document.remarks %}
+            <div class="remarks-box">
+                <strong>Remarks:</strong>
+                <p>{{ document.remarks }}</p>
+            </div>
+            {% endif %}
+
+            {% if response %}
+            <div class="response-section">
+                <div class="response-title">✓ Confirmation Response Received</div>
+                <p style="color: #065f46; margin-bottom: 1rem;">
+                    We confirm that the above stated amount is correct as per our books of accounts.
+                </p>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Response Type</th>
+                                <th>Confirmed Amount</th>
+                                <th>Remarks</th>
+                                <th>Responded By</th>
+                                <th>Responded At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>{{ response.response_type }}</strong></td>
+                                <td style="font-weight: 600;">{{ document.currency }} {{ "{:,.2f}".format(response.confirmed_amount) }}</td>
+                                <td>{{ response.response_remarks or 'No remarks' }}</td>
+                                <td>{{ response.responded_by }}</td>
+                                <td>{{ response.responded_at }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if response.attachment_file %}
+                <div style="margin-top: 1rem;">
+                    <button class="btn btn-success">
+                        📎 {{ response.attachment_file }} ↓
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
